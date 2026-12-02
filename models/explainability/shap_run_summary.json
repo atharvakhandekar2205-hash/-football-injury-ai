@@ -1,0 +1,18 @@
+{
+    "fusion": {
+        "status": "completed",
+        "method": "Kernel SHAP",
+        "inputs": [
+            "prediction_LSTM",
+            "prediction_Transformer",
+            "prediction_XGBoost"
+        ],
+        "target": "actual_XGBoost",
+        "background_samples": 89,
+        "explained_samples": 23,
+        "training_observations": 89,
+        "holdout_observations": 23,
+        "data_file": "models/results/aligned_test_predictions.csv",
+        "checkpoint": "models/fusion/results/best_fusion_model.pth"
+    }
+}

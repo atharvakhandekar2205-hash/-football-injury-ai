@@ -1,0 +1,14 @@
+feature,mean_absolute_shap_across_7_days
+player_load,36.383274507068485
+observations,30.616705147879475
+total_distance_m,26.635432361421106
+high_speed_distance_m,23.190014532180093
+suspicious_acceleration,21.632203078496993
+sprint_distance_m,20.248171386718727
+gps_dropouts,14.782741582961311
+mean_heart_rate,12.947404087611575
+mean_acceleration,9.06863734654015
+mean_gyro,7.8197678338913255
+recording_days_7d,5.006798270089293
+recording_days_28d,1.0916249302455525
+sessions,0.0

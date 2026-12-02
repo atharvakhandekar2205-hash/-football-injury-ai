@@ -1,0 +1,10 @@
+dataset,total_records,gps_matched_players,matching_player_date_rows,non_null_observations,non_zero_observations
+datasets_80GB/soccermon/extracted/subjective/wellness/stress.csv,731,12,1072,899,899
+datasets_80GB/soccermon/extracted/subjective/training-load/strain.csv,731,12,1072,1072,998
+datasets_80GB/soccermon/extracted/subjective/training-load/weekly_load.csv,731,12,1072,1072,998
+datasets_80GB/soccermon/extracted/subjective/training-load/monotony.csv,731,12,1072,1072,998
+datasets_80GB/soccermon/extracted/subjective/training-load/ctl28.csv,731,12,1072,1072,1037
+datasets_80GB/soccermon/extracted/subjective/training-load/acwr.csv,731,12,1072,1072,998
+datasets_80GB/soccermon/extracted/subjective/training-load/daily_load.csv,731,12,1072,1072,920
+datasets_80GB/soccermon/extracted/subjective/training-load/atl.csv,731,12,1072,1072,998
+datasets_80GB/soccermon/extracted/subjective/training-load/ctl42.csv,731,12,1072,1072,1051

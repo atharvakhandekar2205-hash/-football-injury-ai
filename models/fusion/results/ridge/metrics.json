@@ -1,0 +1,36 @@
+{
+    "experiment": "Regularized Ridge Stacking Fusion",
+    "target": "actual_XGBoost",
+    "features": [
+        "prediction_LSTM",
+        "prediction_Transformer",
+        "prediction_XGBoost"
+    ],
+    "best_alpha": 10,
+    "validation_mae": 2335.6744049076474,
+    "train_observations": 89,
+    "validation_observations": 11,
+    "test_observations": 23,
+    "results": {
+        "Ridge Fusion": {
+            "MAE": 3019.170406002215,
+            "RMSE": 3678.771617935187,
+            "R2": 0.21426271985404188
+        },
+        "LSTM": {
+            "MAE": 2865.619722195652,
+            "RMSE": 4075.898211854897,
+            "R2": 0.03546417197225482
+        },
+        "Transformer": {
+            "MAE": 3010.854081230435,
+            "RMSE": 3679.9955027803603,
+            "R2": 0.21373982144413806
+        },
+        "XGBoost": {
+            "MAE": 2909.3573245173916,
+            "RMSE": 3715.944997942098,
+            "R2": 0.19830299898081927
+        }
+    }
+}

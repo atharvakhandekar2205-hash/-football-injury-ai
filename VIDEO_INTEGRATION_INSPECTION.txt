@@ -1,0 +1,99 @@
+========== VIDEO REPORTS ==========
+
+--- video-processing/reports/biomechanics/angle_quality_audit.csv ---
+Columns: ['video', 'frame', 'timestamp', 'pose_detected', 'left_knee_visibility', 'right_knee_visibility', 'left_ankle_visibility', 'right_ankle_visibility', 'left_hip_visibility', 'right_hip_visibility', 'left_knee_angle', 'right_knee_angle', 'left_hip_angle', 'right_hip_angle', 'left_knee_angular_velocity', 'left_knee_angular_acceleration', 'right_knee_angular_velocity', 'right_knee_angular_acceleration', 'left_hip_angular_velocity', 'left_hip_angular_acceleration', 'right_hip_angular_velocity', 'right_hip_angular_acceleration']
+Rows: 28
+
+--- video-processing/reports/biomechanics/biomechanical_features.csv ---
+Columns: ['video', 'frame', 'timestamp', 'pose_detected', 'left_knee_visibility', 'right_knee_visibility', 'left_ankle_visibility', 'right_ankle_visibility', 'left_hip_visibility', 'right_hip_visibility', 'left_knee_angle', 'right_knee_angle', 'left_hip_angle', 'right_hip_angle', 'left_knee_angular_velocity', 'left_knee_angular_acceleration', 'right_knee_angular_velocity', 'right_knee_angular_acceleration', 'left_hip_angular_velocity', 'left_hip_angular_acceleration', 'right_hip_angular_velocity', 'right_hip_angular_acceleration']
+Rows: 1076
+
+--- video-processing/reports/pose_quality_report.csv ---
+Columns: ['video', 'sampled_frames', 'detected_frames', 'pose_detection_percent', 'lower_body_visible_percent', 'hip_visibility', 'knee_visibility', 'ankle_visibility']
+Rows: 16
+
+--- video-processing/reports/video_metadata.csv ---
+Columns: ['filename', 'width', 'height', 'fps', 'frames', 'duration_seconds', 'orientation']
+Rows: 16
+========== VIDEO API ROUTES ==========
+67:@app.get("/")
+76:@app.get("/api/health")
+81:@app.get("/api/dashboard")
+113:@app.post("/api/players")
+126:@app.get("/api/players")
+142:@app.get("/api/players/{player_id}")
+155:@app.put("/api/players/{player_id}")
+171:@app.delete("/api/players/{player_id}")
+184:@app.post("/api/workload")
+205:@app.get("/api/workload/{player_id}")
+217:@app.post("/api/injury/predict")
+260:@app.get("/api/injury/predictions")
+273:@app.post("/api/datasets/upload")
+319:@app.get("/api/datasets")
+329:@app.post("/api/ml/train")
+344:@app.get("/api/ml/status")
+========== FRONTEND VIDEO SECTION ==========
+50-  workload: {
+51-    eyebrow: 'PERFORMANCE ANALYTICS', title: 'Workload monitoring',
+52-    description: 'A future view of training exposure, acute and chronic workload, and recovery signals.', icon: Dumbbell,
+53-    bullets: ['Import session duration and intensity data.', 'Define workload features and missing-data handling.', 'Validate any workload-to-injury relationship before operational use.'],
+54-  },
+55:  video: {
+56-    eyebrow: 'COMPUTER VISION', title: 'Video analysis studio',
+57-    description: 'A dedicated workspace for uploading clips and reviewing movement-analysis outputs.', icon: FileVideo,
+58-    bullets: ['Video upload and storage are not connected yet.', 'Pose estimation and movement features need a separate processing pipeline.', 'Do not interpret this preview as a completed biomechanical assessment.'],
+59-  },
+60-  explainability: {
+61-    eyebrow: 'MODEL TRANSPARENCY', title: 'AI explainability',
+62-    description: 'Understand which validated input features contribute to a model prediction.', icon: BrainCircuit,
+63-    bullets: ['SHAP explanations become available after a model is trained.', 'Feature importance must be calculated from the actual fitted model.', 'Explanations describe model behaviour, not medical causation.'],
+64-  },
+65-  dataset: {
+66-    eyebrow: 'DATA OPERATIONS', title: 'Dataset workspace',
+67-    description: 'Track source datasets, preprocessing steps, data quality and reproducibility.', icon: Database,
+68-    bullets: ['Dataset ingestion has not been connected to this dashboard yet.', 'Record dataset source, licence, version and collection date.', 'Keep train, validation and test splits separated by player and time where appropriate.'],
+69-  },
+70-  settings: {
+71-    eyebrow: 'PREFERENCES', title: 'Workspace settings',
+72-    description: 'Configure the local dashboard connection and future project preferences.', icon: Settings2,
+73-    bullets: ['Backend URL can be configured with VITE_API_BASE_URL.', 'API credentials and secrets should never be committed to source control.', 'Authentication and role-based access are future implementation tasks.'],
+74-  },
+75-};
+76-
+77-function App() {
+78-  const [dashboardData, setDashboardData] = useState<DashboardData | null>(null);
+79-  const [apiStatus, setApiStatus] = useState<'Connecting' | 'Connected' | 'Disconnected'>('Connecting');
+80-  const [loading, setLoading] = useState(true);
+81-  const [errorMessage, setErrorMessage] = useState('');
+82-  const [activeSection, setActiveSection] = useState<SectionKey>('dashboard');
+83-  const [searchQuery, setSearchQuery] = useState('');
+84-  const [sidebarOpen, setSidebarOpen] = useState(false);
+85-  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+86-
+87-  const fetchDashboard = useCallback(async () => {
+88-    setLoading(true);
+89-    setErrorMessage('');
+90-    try {
+========== VIDEO COMPONENTS ==========
+frontend/src/App.css
+frontend/src/App.tsx
+frontend/src/assets/hero.png
+frontend/src/assets/react.svg
+frontend/src/assets/vite.svg
+frontend/src/components/MetricCard.tsx
+frontend/src/components/PlayerDirectory.css
+frontend/src/components/PlayerDirectory.tsx
+frontend/src/components/RiskDistribution.tsx
+frontend/src/components/SectionPage.tsx
+frontend/src/components/WorkloadPreview.tsx
+frontend/src/index.css
+frontend/src/main.tsx
+========== REPORT FILE SIZES ==========
+404K	video-processing/reports/biomechanics
+ 42M	video-processing/reports/pose_previews
+4.0K	video-processing/reports/pose_quality_report.csv
+524K	video-processing/reports/video_contact_sheet.jpg
+4.0K	video-processing/reports/video_metadata.csv
+========== DISK SPACE ==========
+Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk3s5   228Gi   187Gi    13Gi    94%    1.5M  140M    1%   /System/Volumes/Data

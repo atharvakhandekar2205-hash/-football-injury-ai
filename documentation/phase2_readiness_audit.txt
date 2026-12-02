@@ -1,0 +1,555 @@
+===========================================================================
+FOOTBALLAI - PHASE 2 READINESS AUDIT
+===========================================================================
+
+[1] PARQUET INVENTORY
+Total Parquet: 1842
+Raw candidate files: 1837
+Other/processed files: 5
+
+[2] PROCESSED FILE INSPECTION
+
+FILE: datasets_80GB/gps_tracking/2020-07-22-TeamB-IMU-Aggregated.parquet
+Rows: 51853
+Columns: ['date', 'player_name', 'time', 'accl_x_mean', 'accl_x_std', 'accl_x_min', 'accl_x_max', 'accl_y_mean', 'accl_y_std', 'accl_y_min', 'accl_y_max', 'accl_z_mean', 'accl_z_std', 'accl_z_min', 'accl_z_max', 'gyro_x_mean', 'gyro_x_std', 'gyro_x_min', 'gyro_x_max', 'gyro_y_mean', 'gyro_y_std', 'gyro_y_min', 'gyro_y_max', 'gyro_z_mean', 'gyro_z_std', 'gyro_z_min', 'gyro_z_max', 'accl_x_rms', 'accl_y_rms', 'accl_z_rms', 'gyro_x_rms', 'gyro_y_rms', 'gyro_z_rms', 'lat', 'lon', 'speed', 'heart_rate', 'hacc', 'hdop', 'signal_quality', 'num_satellites', 'inst_acc_impulse']
+
+FILE: datasets_80GB/gps_tracking/multimodal_engineered_features.parquet
+Rows: 51853
+Columns: ['time', 'player_name', 'lat', 'lon', 'speed', 'heart_rate', 'hacc', 'hdop', 'signal_quality', 'num_satellites', 'inst_acc_impulse', 'accl_x_mean', 'accl_x_std', 'accl_x_min', 'accl_x_max', 'accl_y_mean', 'accl_y_std', 'accl_y_min', 'accl_y_max', 'accl_z_mean', 'accl_z_std', 'accl_z_min', 'accl_z_max', 'gyro_x_mean', 'gyro_x_std', 'gyro_x_min', 'gyro_x_max', 'gyro_y_mean', 'gyro_y_std', 'gyro_y_min', 'gyro_y_max', 'gyro_z_mean', 'gyro_z_std', 'gyro_z_min', 'gyro_z_max', 'acc_magnitude', 'gyro_magnitude', 'dt', 'prev_lat', 'prev_lon', 'acc_intensity', 'gyro_intensity', 'acc_change', 'gyro_change', 'acc_variability', 'gyro_variability', 'distance_m', 'cumulative_distance_m']
+
+FILE: datasets_80GB/gps_tracking/multimodal_gps_imu.parquet
+Rows: 51853
+Columns: ['time', 'player_name', 'lat', 'lon', 'speed', 'heart_rate', 'hacc', 'hdop', 'signal_quality', 'num_satellites', 'inst_acc_impulse', 'accl_x_mean', 'accl_x_std', 'accl_x_min', 'accl_x_max', 'accl_y_mean', 'accl_y_std', 'accl_y_min', 'accl_y_max', 'accl_z_mean', 'accl_z_std', 'accl_z_min', 'accl_z_max', 'gyro_x_mean', 'gyro_x_std', 'gyro_x_min', 'gyro_x_max', 'gyro_y_mean', 'gyro_y_std', 'gyro_y_min', 'gyro_y_max', 'gyro_z_mean', 'gyro_z_std', 'gyro_z_min', 'gyro_z_max', 'acc_magnitude', 'gyro_magnitude']
+
+FILE: datasets_80GB/gps_tracking/derived_features/teamB_movement_features.parquet
+Rows: 51853
+Columns: ['datetime', 'time_td', 'player_name', 'lat', 'lon', 'speed', 'heart_rate', 'hacc', 'hdop', 'signal_quality', 'num_satellites', 'accel_x_mean', 'accel_y_mean', 'accel_z_mean', 'accel_magnitude_mean', 'accel_magnitude_std', 'accel_magnitude_max', 'gyro_magnitude_mean', 'impulse_mean', 'impulse_max', 'imu_samples', 'dt', 'timestamp_gap', 'gps_acceleration', 'acceleration', 'deceleration', 'distance_m', 'gps_signal_dropout', 'gps_acceleration_suspicious', 'cumulative_distance_m', 'high_speed_running', 'sprint', 'high_speed_distance_m', 'sprint_distance_m', 'rolling_60s_distance_m', 'rolling_60s_accel_load']
+
+FILE: datasets_80GB/gps_tracking/gps_preprocessing_output/gps_cleaned.parquet
+Rows: 94
+Columns: ['datetime', 'latitude', 'longitude', 'speed', 'satellites', 'hdop', 'hacc', 'acceleration', 'gyroscope', 'lat_rad', 'lon_rad', 'previous_lat', 'previous_lon', 'delta_time', 'gps_displacement_m', 'coordinate_speed', 'speed_anomaly', 'displacement_anomaly', 'satellite_anomaly', 'gps_anomaly', 'anomaly_count', 'invalid_coordinates', 'hdop_warning', 'satellite_warning', 'gps_quality_warning', 'cleaning_reason', 'latitude_cleaned', 'longitude_cleaned', 'cleaned_distance_m', 'cleaned_dt', 'cleaned_speed', 'hsr_distance_m', 'sprint_distance_m', 'cumulative_distance_m']
+
+[3] RAW FILE SCHEMA CHECK
+
+FILE: 2020-06-09-TeamB-247a8333-f7b0-b7d2-cda8-056c3d15eef7.parquet
+Rows: 692430
+Columns: ['player_name', 'time', 'lat', 'lon', 'speed', 'heart_rate', 'hacc', 'hdop', 'signal_quality', 'num_satellites', 'inst_acc_impulse', 'accl_x', 'accl_y', 'accl_z', 'gyro_x', 'gyro_y', 'gyro_z']
+Date from filename: 2020-06-09
+
+FILE: 2020-06-09-TeamB-2f23d7d5-2326-49ce-b9c8-5a6303f785c5.parquet
+Rows: 536470
+Columns: ['player_name', 'time', 'lat', 'lon', 'speed', 'heart_rate', 'hacc', 'hdop', 'signal_quality', 'num_satellites', 'inst_acc_impulse', 'accl_x', 'accl_y', 'accl_z', 'gyro_x', 'gyro_y', 'gyro_z']
+Date from filename: 2020-06-09
+
+FILE: 2020-06-09-TeamB-e4321aef-964a-4fdd-88bd-0bd548b0e93b.parquet
+Rows: 699945
+Columns: ['player_name', 'time', 'lat', 'lon', 'speed', 'heart_rate', 'hacc', 'hdop', 'signal_quality', 'num_satellites', 'inst_acc_impulse', 'accl_x', 'accl_y', 'accl_z', 'gyro_x', 'gyro_y', 'gyro_z']
+Date from filename: 2020-06-09
+
+FILE: 2020-06-09-TeamB-70b74270-f655-43cc-a188-1ebc7a828b95.parquet
+Rows: 449680
+Columns: ['player_name', 'time', 'lat', 'lon', 'speed', 'heart_rate', 'hacc', 'hdop', 'signal_quality', 'num_satellites', 'inst_acc_impulse', 'accl_x', 'accl_y', 'accl_z', 'gyro_x', 'gyro_y', 'gyro_z']
+Date from filename: 2020-06-09
+
+FILE: 2020-06-09-TeamB-101fbccc-ded7-33e8-b421-eaeb534097ca.parquet
+Rows: 699545
+Columns: ['player_name', 'time', 'lat', 'lon', 'speed', 'heart_rate', 'hacc', 'hdop', 'signal_quality', 'num_satellites', 'inst_acc_impulse', 'accl_x', 'accl_y', 'accl_z', 'gyro_x', 'gyro_y', 'gyro_z']
+Date from filename: 2020-06-09
+
+[4] INJURY DATA DIRECTORY
+
+FOLDER: injury_data
+File count: 0
+
+FOLDER: training
+File count: 0
+
+FOLDER: validation
+File count: 0
+
+FOLDER: soccermon
+File count: 20
+datasets_80GB/soccermon/subjective.zip | 0.67 MB
+datasets_80GB/soccermon/extracted/subjective/illness/illness.csv | 0.0 MB
+datasets_80GB/soccermon/extracted/subjective/wellness/stress.csv | 0.09 MB
+datasets_80GB/soccermon/extracted/subjective/wellness/fatigue.csv | 0.09 MB
+datasets_80GB/soccermon/extracted/subjective/wellness/soreness.csv | 0.09 MB
+datasets_80GB/soccermon/extracted/subjective/wellness/mood.csv | 0.09 MB
+datasets_80GB/soccermon/extracted/subjective/wellness/sleep_quality.csv | 0.09 MB
+datasets_80GB/soccermon/extracted/subjective/wellness/sleep_duration.csv | 0.09 MB
+datasets_80GB/soccermon/extracted/subjective/wellness/readiness.csv | 0.09 MB
+datasets_80GB/soccermon/extracted/subjective/injury/injury.csv | 0.02 MB
+datasets_80GB/soccermon/extracted/subjective/training-load/strain.csv | 0.22 MB
+datasets_80GB/soccermon/extracted/subjective/training-load/session.json | 0.98 MB
+datasets_80GB/soccermon/extracted/subjective/training-load/weekly_load.csv | 0.21 MB
+datasets_80GB/soccermon/extracted/subjective/training-load/monotony.csv | 0.18 MB
+datasets_80GB/soccermon/extracted/subjective/training-load/ctl28.csv | 0.22 MB
+datasets_80GB/soccermon/extracted/subjective/training-load/acwr.csv | 0.44 MB
+datasets_80GB/soccermon/extracted/subjective/training-load/daily_load.csv | 0.18 MB
+datasets_80GB/soccermon/extracted/subjective/training-load/atl.csv | 0.21 MB
+datasets_80GB/soccermon/extracted/subjective/training-load/ctl42.csv | 0.22 MB
+datasets_80GB/soccermon/extracted/subjective/game-performance/game-performance.csv | 0.01 MB
+
+FOLDER: processed
+File count: 0
+
+[5] EXISTING MACHINE LEARNING CODE
+
+FILE: backend/ml/train.py
+from pathlib import Path
+import joblib
+import pandas as pd
+
+from sklearn.model_selection import train_test_split
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
+
+MODEL_PATH = Path(__file__).resolve().parent.parent / "trained_models" / "injury_model.joblib"
+
+def train_model(csv_path, target_column):
+    df = pd.read_csv(csv_path)
+
+    if target_column not in df.columns:
+        raise ValueError(f"Target column '{target_column}' not found.")
+
+    df = df.dropna(subset=[target_column])
+
+    if len(df) < 20:
+        raise ValueError("At least 20 labelled rows are required.")
+
+    X = df.drop(columns=[target_column])
+    y = df[target_column]
+
+    if y.nunique() < 2:
+        raise ValueError("Target must contain at least two classes.")
+
+    if y.value_counts().min() < 2:
+        raise ValueError("Each target class needs at least two examples.")
+
+    numeric = X.select_dtypes(include="number").columns.tolist()
+    categorical = X.select_dtypes(exclude="number").columns.tolist()
+
+    transformers = []
+
+    if numeric:
+        transformers.append(("numeric", Pipeline([
+            ("imputer", SimpleImputer(strategy="median")),
+            ("scaler", StandardScaler())
+        ]), numeric))
+
+    if categorical:
+        transformers.append(("categorical", Pipeline([
+            ("imputer", SimpleImputer(strategy="most_frequent")),
+            ("encoder", OneHotEncoder(handle_unknown="ignore"))
+        ]), categorical))
+
+    preprocessor = ColumnTransformer(transformers)
+
+    model = Pipeline([
+        ("preprocessor", preprocessor),
+        ("classifier", RandomForestClassifier(
+            n_estimators=200,
+            random_state=42,
+            class_weight="balanced"
+        ))
+    ])
+
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.2, random_state=42, stratify=y
+    )
+
+    model.fit(X_train, y_train)
+    predictions = model.predict(X_test)
+
+    metrics = {
+        "accuracy": round(accuracy_score(y_test, predictions) * 100, 2),
+        "precision": round(precision_score(
+            y_test, predictions, average="weighted", zero_division=0
+        ) * 100, 2),
+        "recall": round(recall_score(
+            y_test, predictions, average="weighted", zero_division=0
+        ) * 100, 2),
+        "f1_score": round(f1_score(
+            y_test, predictions, average="weighted", zero_division=0
+        ) * 100, 2)
+    }
+
+    MODEL_PATH.parent.mkdir(exist_ok=True)
+    joblib.dump({
+        "model": model,
+        "features": list(X.columns),
+        "target": target_column,
+        "metrics": metrics
+    }, MODEL_PATH)
+
+    return {
+        "status": "trained",
+        "training_rows": len(X_train),
+        "testing_rows": len(X_test),
+        "metrics": metrics,
+        "model_path": str(MODEL_PATH)
+    }
+
+
+FILE: backend/services/prediction_service.py
+def calculate_risk(duration_minutes, intensity, previous_injuries=0):
+    """
+    Transparent baseline screening score.
+    This is NOT a clinically validated injury probability.
+    """
+
+    duration = max(0, min(float(duration_minutes), 240))
+    intensity = max(0, min(float(intensity), 10))
+    injuries = max(0, min(int(previous_injuries), 10))
+
+    score = (
+        duration / 240 * 35
+        + intensity / 10 * 45
+        + min(injuries, 3) / 3 * 20
+    )
+
+    score = round(min(score, 100), 2)
+
+    if score >= 70:
+        level = "High"
+    elif score >= 40:
+        level = "Moderate"
+    else:
+        level = "Low"
+
+    return {
+        "risk_score": score,
+        "risk_level": level,
+        "method": "Baseline workload screening heuristic",
+        "is_trained_ml": False,
+        "disclaimer": "Not a clinically validated injury probability."
+    }
+
+
+FILE: backend/main.py
+from pathlib import Path
+import shutil
+import pandas as pd
+import joblib
+
+from fastapi import FastAPI, HTTPException, UploadFile, File
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+from typing import Optional
+
+from database.connection import (
+    get_connection,
+    initialize_database
+)
+from services.prediction_service import calculate_risk
+from ml.train import train_model, MODEL_PATH
+
+BASE_DIR = Path(__file__).resolve().parent
+UPLOAD_DIR = BASE_DIR / "uploads"
+UPLOAD_DIR.mkdir(exist_ok=True)
+
+app = FastAPI(
+    title="Football Injury AI",
+    description="Football player workload and injury-risk analytics API",
+    version="2.0.0"
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://localhost:5174",
+        "http://127.0.0.1:5173",
+        "http://127.0.0.1:5174"
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"]
+)
+
+@app.on_event("startup")
+def startup():
+    initialize_database()
+
+
+class PlayerInput(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+    age: Optional[int] = Field(default=None, ge=15, le=60)
+    position: Optional[str] = None
+    team: Optional[str] = None
+    minutes_played: float = Field(default=0, ge=0)
+
+
+class WorkloadInput(BaseModel):
+    player_id: int
+    duration_minutes: float = Field(gt=0, le=300)
+    intensity: float = Field(ge=0, le=10)
+    distance_km: float = Field(default=0, ge=0)
+    training_date: Optional[str] = None
+
+
+class PredictionInput(BaseModel):
+    player_id: int
+    previous_injuries: int = Field(default=0, ge=0, le=20)
+
+
+@app.get("/")
+def home():
+    return {
+        "message": "Football Injury AI backend is running",
+        "status": "active",
+        "version": "2.0.0"
+    }
+
+
+@app.get("/api/health")
+def health():
+    return {"status": "healthy", "database": "connected"}
+
+
+@app.get("/api/dashboard")
+def dashboard():
+    with get_connection() as conn:
+        total = conn.execute(
+            "SELECT COUNT(*) FROM players"
+        ).fetchone()[0]
+
+        predictions = conn.execute(
+            "SELECT risk_level, COUNT(*) AS count FROM predictions "
+            "GROUP BY risk_level"
+        ).fetchall()
+
+        counts = {r["risk_level"]: r["count"] for r in predictions}
+
+    model_accuracy = 0.0
+    active_model = "Not trained"
+
+    if MODEL_PATH.exists():
+        saved = joblib.load(MODEL_PATH)
+        model_accuracy = saved["metrics"]["accuracy"]
+        active_model = "Random Forest"
+
+    return {
+        "total_players": total,
+        "high_risk_players": counts.get("High", 0),
+        "moderate_risk_players": counts.get("Moderate", 0),
+        "low_risk_players": counts.get("Low", 0),
+        "model_accuracy": model_accuracy,
+        "active_model": active_model
+    }
+
+
+@app.post("/api/players")
+def create_player(player: PlayerInput):
+    with get_connection() as conn:
+        cursor = conn.execute(
+            """INSERT INTO players
+            (name, age, position, team, minutes_played)
+            VALUES (?, ?, ?, ?, ?)""",
+            (player.name, player.age, player.position,
+             player.team, player.minutes_played)
+        )
+        return {"id": cursor.lastrowid, **player.model_dump()}
+
+
+@app.get("/api/players")
+def get_players(search: Optional[str] = None):
+    with get_connection() as conn:
+        if search:
+            rows = conn.execute(
+                "SELECT * FROM players WHERE name LIKE ? OR team LIKE ? ORDER BY id DESC",
+                (f"%{search}%", f"%{search}%")
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                "SELECT * FROM players ORDER BY id DESC"
+            ).fetchall()
+
+        return [dict(row) for row in rows]
+
+
+@app.get("/api/players/{player_id}")
+def get_player(player_id: int):
+    with get_connection() as conn:
+        row = conn.execute(
+            "SELECT * FROM players WHERE id = ?", (player_id,)
+        ).fetchone()
+
+    if not row:
+        raise HTTPException(404, "Player not found")
+
+    return dict(row)
+
+
+@app.put("/api/players/{player_id}")
+def update_player(player_id: int, player: PlayerInput):
+    with get_connection() as conn:
+        cursor = conn.execute(
+            """UPDATE players SET name=?, age=?, position=?,
+            team=?, minutes_played=? WHERE id=?""",
+            (player.name, player.age, player.position,
+             player.team, player.minutes_played, player_id)
+        )
+
+        if cursor.rowcount == 0:
+            raise HTTPException(404, "Player not found")
+
+    return {"message": "Player updated", "id": player_id}
+
+
+@app.delete("/api/players/{player_id}")
+def delete_player(player_id: int):
+    with get_connection() as conn:
+        cursor = conn.execute(
+            "DELETE FROM players WHERE id=?", (player_id,)
+        )
+
+        if cursor.rowcount == 0:
+            raise HTTPException(404, "Player not found")
+
+    return {"message": "Player deleted"}
+
+
+@app.post("/api/workload")
+def add_workload(data: WorkloadInput):
+    with get_connection() as conn:
+        player = conn.execute(
+            "SELECT id FROM players WHERE id=?", (data.player_id,)
+        ).fetchone()
+
+        if not player:
+            raise HTTPException(404, "Player not found")
+
+        cursor = conn.execute(
+            """INSERT INTO workloads
+            (player_id, training_date, duration_minutes, intensity, distance_km)
+            VALUES (?, COALESCE(?, DATE('now')), ?, ?, ?)""",
+            (data.player_id, data.training_date,
+             data.duration_minutes, data.intensity, data.distance_km)
+        )
+
+    return {"message": "Workload recorded", "id": cursor.lastrowid}
+
+
+@app.get("/api/workload/{player_id}")
+def get_workload(player_id: int):
+    with get_connection() as conn:
+        rows = conn.execute(
+            """SELECT * FROM workloads
+            WHERE player_id=? ORDER BY training_date DESC""",
+            (player_id,)
+        ).fetchall()
+
+    return [dict(row) for row in rows]
+
+
+@app.post("/api/injury/predict")
+def predict_injury(data: PredictionInput):
+    with get_connection() as conn:
+        player = conn.execute(
+            "SELECT id, name FROM players WHERE id=?",
+            (data.player_id,)
+        ).fetchone()
+
+        if not player:
+            raise HTTPException(404, "Player not found")
+
+        latest = conn.execute(
+            """SELECT duration_minutes, intensity
+            FROM workloads WHERE player_id=?
+            ORDER BY training_date DESC, id DESC LIMIT 1""",
+            (data.player_id,)
+        ).fetchone()
+
+        if not latest:
+            raise HTTPException(
+                400, "Record player workload before requesting screening"
+            )
+
+        result = calculate_risk(
+            latest["duration_minutes"],
+            latest["intensity"],
+            data.previous_injuries
+        )
+
+        conn.execute(
+            """INSERT INTO predictions
+            (player_id, risk_score, risk_level, method)
+            VA
+
+FILE: backend/requirements.txt
+annotated-doc==0.0.5
+annotated-types==0.7.0
+anyio==4.12.1
+click==8.1.8
+exceptiongroup==1.3.1
+fastapi==0.128.8
+h11==0.16.0
+httptools==0.9.0
+idna==3.20
+joblib==1.5.3
+numpy==2.0.2
+pandas==2.3.3
+pydantic==2.13.5
+pydantic_core==2.46.5
+python-dateutil==3.0.0
+python-dotenv==1.2.1
+python-multipart==0.0.20
+pytz==2026.6
+PyYAML==6.0.3
+scikit-learn==1.6.1
+scipy==1.13.1
+six==1.17.0
+SQLAlchemy==2.0.57
+starlette==0.49.3
+threadpoolctl==3.7.0
+typing-inspection==0.4.2
+typing_extensions==4.16.0
+tzdata==2026.6
+uvicorn==0.39.0
+uvloop==0.23.0
+watchfiles==1.1.1
+websockets==15.0.1
+
+
+[6] EXISTING FEATURE FILE VALIDATION
+
+FEATURE: 2020-07-22-TeamB-IMU-Aggregated.parquet
+Rows: 51853
+Schema: ['date', 'player_name', 'time', 'accl_x_mean', 'accl_x_std', 'accl_x_min', 'accl_x_max', 'accl_y_mean', 'accl_y_std', 'accl_y_min', 'accl_y_max', 'accl_z_mean', 'accl_z_std', 'accl_z_min', 'accl_z_max', 'gyro_x_mean', 'gyro_x_std', 'gyro_x_min', 'gyro_x_max', 'gyro_y_mean', 'gyro_y_std', 'gyro_y_min', 'gyro_y_max', 'gyro_z_mean', 'gyro_z_std', 'gyro_z_min', 'gyro_z_max', 'accl_x_rms', 'accl_y_rms', 'accl_z_rms', 'gyro_x_rms', 'gyro_y_rms', 'gyro_z_rms', 'lat', 'lon', 'speed', 'heart_rate', 'hacc', 'hdop', 'signal_quality', 'num_satellites', 'inst_acc_impulse']
+Sample:
+      date                                player_name       time  accl_x_mean  accl_x_std  accl_x_min  accl_x_max  accl_y_mean  accl_y_std  accl_y_min  accl_y_max  accl_z_mean  accl_z_std  accl_z_min  accl_z_max  gyro_x_mean  gyro_x_std  gyro_x_min  gyro_x_max  gyro_y_mean  gyro_y_std  gyro_y_min  gyro_y_max  gyro_z_mean  gyro_z_std  gyro_z_min  gyro_z_max  accl_x_rms  accl_y_rms  accl_z_rms  gyro_x_rms  gyro_y_rms  gyro_z_rms       lat       lon  speed  heart_rate  hacc  hdop  signal_quality  num_satellites  inst_acc_impulse
+2020-07-22 TeamB-ab691983-3544-4a0e-8f70-db44d85cb907 11:21:50.0    -0.188867    0.002419   -0.192188   -0.186719     0.496505    0.005260    0.489309    0.500822     1.149609    0.007561    1.139844    1.157812    -0.032227    0.013999   -0.048828   -0.016113     0.003479    0.002187    0.000732    0.005859    -0.014648    0.004200   -0.019043   -0.009277    0.188879    0.496526    1.149628    0.034432    0.003961    0.015093 59.918269 10.804599    0.0         0.0   7.0  21.0           311.0            21.0               0.0
+2020-07-22 TeamB-ab691983-3544-4a0e-8f70-db44d85cb907 11:21:50.7    -0.185234    0.005758   -0.192188   -0.175781     0.508470    0.023170    0.488487    0.560033     1.110547    0.052103    1.018750    1.160937    -0.055420    0.033743   -0.102051   -0.005859    -0.000562    0.005653   -0.006836    0.007812    -0.006226    0.011518   -0.021729    0.010742    0.185315    0.508945    1.111646    0.064001    0.005393    0.012576 59.918268 10.804243    0.0        63.0   7.0  21.0             0.0             0.0               0.0
+2020-07-22 TeamB-ab691983-3544-4a0e-8f70-db44d85cb907 11:21:50.9    -0.208516    0.041943   -0.279687   -0.175781     0.570641    0.060795    0.488487    0.659539     1.010156    0.073053    0.900000    1.122656    -0.100049    0.020405   -0.123047   -0.062012    -0.006079    0.001621   -0.007812   -0.001953     0.012964    0.011449   -0.004150    0.030762    0.212278    0.573549    1.012531    0.101904    0.006271    0.016912 59.918267 10.804184    0.0        63.0   7.0  21.0           311.0            21.0               0.0
+
+FEATURE: multimodal_engineered_features.parquet
+Rows: 51853
+Schema: ['time', 'player_name', 'lat', 'lon', 'speed', 'heart_rate', 'hacc', 'hdop', 'signal_quality', 'num_satellites', 'inst_acc_impulse', 'accl_x_mean', 'accl_x_std', 'accl_x_min', 'accl_x_max', 'accl_y_mean', 'accl_y_std', 'accl_y_min', 'accl_y_max', 'accl_z_mean', 'accl_z_std', 'accl_z_min', 'accl_z_max', 'gyro_x_mean', 'gyro_x_std', 'gyro_x_min', 'gyro_x_max', 'gyro_y_mean', 'gyro_y_std', 'gyro_y_min', 'gyro_y_max', 'gyro_z_mean', 'gyro_z_std', 'gyro_z_min', 'gyro_z_max', 'acc_magnitude', 'gyro_magnitude', 'dt', 'prev_lat', 'prev_lon', 'acc_intensity', 'gyro_intensity', 'acc_change', 'gyro_change', 'acc_variability', 'gyro_variability', 'distance_m', 'cumulative_distance_m']
+Sample:
+                   time                                player_name       lat       lon  speed  heart_rate  hacc  hdop  signal_quality  num_satellites  inst_acc_impulse  accl_x_mean  accl_x_std  accl_x_min  accl_x_max  accl_y_mean  accl_y_std  accl_y_min  accl_y_max  accl_z_mean  accl_z_std  accl_z_min  accl_z_max  gyro_x_mean  gyro_x_std  gyro_x_min  gyro_x_max  gyro_y_mean  gyro_y_std  gyro_y_min  gyro_y_max  gyro_z_mean  gyro_z_std  gyro_z_min  gyro_z_max  acc_magnitude  gyro_magnitude  dt  prev_lat  prev_lon  acc_intensity  gyro_intensity  acc_change  gyro_change  acc_variability  gyro_variability  distance_m  cumulative_distance_m
+1900-01-01 11:21:50.000 TeamB-ab691983-3544-4a0e-8f70-db44d85cb907 59.918269 10.804599    0.0           0     7    21             311              21               0.0    -0.188867    0.002419   -0.192188   -0.186719     0.496505    0.005260    0.489309    0.500822     1.149609    0.007561    1.139844    1.157812    -0.032227    0.013999   -0.048828   -0.016113     0.003479    0.002187    0.000732    0.005859    -0.014648    0.004200   -0.019043   -0.009277       1.266408        0.035570 NaN       NaN       NaN       1.266408        0.035570         NaN          NaN              NaN               NaN         NaN               0.000000
+1900-01-01 11:21:50.700 TeamB-ab691983-3544-4a0e-8f70-db44d85cb907 59.918268 10.804243    0.0          63     7    21               0               0               0.0    -0.185234    0.005758   -0.192188   -0.175781     0.508470    0.023170    0.488487    0.560033     1.110547    0.052103    1.018750    1.160937    -0.055420    0.033743   -0.102051   -0.005859    -0.000562    0.005653   -0.006836    0.007812    -0.006226    0.011518   -0.021729    0.010742       1.235382        0.055771 0.7 59.918269 10.804599       1.235382        0.055771   -0.031026     0.020201              NaN               NaN         NaN               0.000000
+1900-01-01 11:21:50.900 TeamB-ab691983-3544-4a0e-8f70-db44d85cb907 59.918267 10.804184    0.0          63     7    21             311              21               0.0    -0.208516    0.041943   -0.279687   -0.175781     0.570641    0.060795    0.488487    0.659539     1.010156    0.073053    0.900000    1.122656    -0.100049    0.020405   -0.123047   -0.062012    -0.006079    0.001621   -0.007812   -0.001953     0.012964    0.011449   -0.004150    0.030762       1.178782        0.101068 0.2 59.918268 10.804243       1.178782        0.101068   -0.056600     0.045297         0.044431          0.033541    3.283116               3.283116
+
+FEATURE: multimodal_gps_imu.parquet
+Rows: 51853
+Schema: ['time', 'player_name', 'lat', 'lon', 'speed', 'heart_rate', 'hacc', 'hdop', 'signal_quality', 'num_satellites', 'inst_acc_impulse', 'accl_x_mean', 'accl_x_std', 'accl_x_min', 'accl_x_max', 'accl_y_mean', 'accl_y_std', 'accl_y_min', 'accl_y_max', 'accl_z_mean', 'accl_z_std', 'accl_z_min', 'accl_z_max', 'gyro_x_mean', 'gyro_x_std', 'gyro_x_min', 'gyro_x_max', 'gyro_y_mean', 'gyro_y_std', 'gyro_y_min', 'gyro_y_max', 'gyro_z_mean', 'gyro_z_std', 'gyro_z_min', 'gyro_z_max', 'acc_magnitude', 'gyro_magnitude']
+Sample:
+                   time                                player_name       lat       lon  speed  heart_rate  hacc  hdop  signal_quality  num_satellites  inst_acc_impulse  accl_x_mean  accl_x_std  accl_x_min  accl_x_max  accl_y_mean  accl_y_std  accl_y_min  accl_y_max  accl_z_mean  accl_z_std  accl_z_min  accl_z_max  gyro_x_mean  gyro_x_std  gyro_x_min  gyro_x_max  gyro_y_mean  gyro_y_std  gyro_y_min  gyro_y_max  gyro_z_mean  gyro_z_std  gyro_z_min  gyro_z_max  acc_magnitude  gyro_magnitude
+1900-01-01 11:21:50.000 TeamB-ab691983-3544-4a0e-8f70-db44d85cb907 59.918269 10.804599    0.0           0     7    21             311              21               0.0    -0.188867    0.002419   -0.192188   -0.186719     0.496505    0.005260    0.489309    0.500822     1.149609    0.007561    1.139844    1.157812    -0.032227    0.013999   -0.048828   -0.016113     0.003479    0.002187    0.000732    0.005859    -0.014648    0.004200   -0.019043   -0.009277       1.266408        0.035570
+1900-01-01 11:21:50.700 TeamB-ab691983-3544-4a0e-8f70-db44d85cb907 59.918268 10.804243    0.0          63     7    21               0               0               0.0    -0.185234    0.005758   -0.192188   -0.175781     0.508470    0.023170    0.488487    0.560033     1.110547    0.052103    1.018750    1.160937    -0.055420    0.033743   -0.102051   -0.005859    -0.000562    0.005653   -0.006836    0.007812    -0.006226    0.011518   -0.021729    0.010742       1.235382        0.055771
+1900-01-01 11:21:50.900 TeamB-ab691983-3544-4a0e-8f70-db44d85cb907 59.918267 10.804184    0.0          63     7    21             311              21               0.0    -0.208516    0.041943   -0.279687   -0.175781     0.570641    0.060795    0.488487    0.659539     1.010156    0.073053    0.900000    1.122656    -0.100049    0.020405   -0.123047   -0.062012    -0.006079    0.001621   -0.007812   -0.001953     0.012964    0.011449   -0.004150    0.030762       1.178782        0.101068
+
+FEATURE: teamB_movement_features.parquet
+Rows: 51853
+Schema: ['datetime', 'time_td', 'player_name', 'lat', 'lon', 'speed', 'heart_rate', 'hacc', 'hdop', 'signal_quality', 'num_satellites', 'accel_x_mean', 'accel_y_mean', 'accel_z_mean', 'accel_magnitude_mean', 'accel_magnitude_std', 'accel_magnitude_max', 'gyro_magnitude_mean', 'impulse_mean', 'impulse_max', 'imu_samples', 'dt', 'timestamp_gap', 'gps_acceleration', 'acceleration', 'deceleration', 'distance_m', 'gps_signal_dropout', 'gps_acceleration_suspicious', 'cumulative_distance_m', 'high_speed_running', 'sprint', 'high_speed_distance_m', 'sprint_distance_m', 'rolling_60s_distance_m', 'rolling_60s_accel_load']
+Sample:
+               datetime                time_td                                player_name       lat       lon  speed  heart_rate  hacc  hdop  signal_quality  num_satellites  accel_x_mean  accel_y_mean  accel_z_mean  accel_magnitude_mean  accel_magnitude_std  accel_magnitude_max  gyro_magnitude_mean  impulse_mean  impulse_max  imu_samples  dt  timestamp_gap  gps_acceleration  acceleration  deceleration  distance_m  gps_signal_dropout  gps_acceleration_suspicious  cumulative_distance_m  high_speed_running  sprint  high_speed_distance_m  sprint_distance_m  rolling_60s_distance_m  rolling_60s_accel_load
+2020-07-22 11:21:50.000        0 days 11:21:50 TeamB-ab691983-3544-4a0e-8f70-db44d85cb907 59.918269 10.804599    0.0           0     7    21             311              21     -0.188867      0.496505      1.149609              1.266414             0.008480             1.275024             0.036716           0.0          0.0            4 NaN          False               NaN           NaN           NaN         NaN               False                        False               0.000000               False   False                    0.0                0.0                     NaN                     NaN
+2020-07-22 11:21:50.700 0 days 11:21:50.700000 TeamB-ab691983-3544-4a0e-8f70-db44d85cb907 59.918268 10.804243    0.0          63     7    21               0               0     -0.185234      0.508470      1.110547              1.236028             0.038870             1.277105             0.059211           0.0          0.0           10 0.7           True               0.0           0.0          -0.0   19.869456                True                         True              19.869456               False   False                    0.0                0.0               19.869456                     0.0
+2020-07-22 11:21:50.900 0 days 11:21:50.900000 TeamB-ab691983-3544-4a0e-8f70-db44d85cb907 59.918267 10.804184    0.0          63     7    21             311              21     -0.208516      0.570641      1.010156              1.182586             0.028487             1.239198             0.101453           0.0          0.0           10 0.2           True               0.0           0.0          -0.0    3.283116               False                         True              23.152572               False   False                    0.0                0.0               23.152572                     0.0

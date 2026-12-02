@@ -1,0 +1,47 @@
+{
+    "experiment": "LSTM next-day workload forecasting",
+    "target": "target_next_day",
+    "features": [
+        "total_distance_m",
+        "high_speed_distance_m",
+        "sprint_distance_m",
+        "player_load",
+        "mean_heart_rate",
+        "mean_acceleration",
+        "mean_gyro",
+        "sessions",
+        "observations",
+        "gps_dropouts",
+        "suspicious_acceleration",
+        "recording_days_7d",
+        "recording_days_28d"
+    ],
+    "sequence_length": 7,
+    "hidden_size": 64,
+    "num_layers": 2,
+    "dropout": 0.2,
+    "device": "mps",
+    "best_validation_loss": 0.8659492433071136,
+    "results": {
+        "validation": {
+            "MAE": 2167.5576171875,
+            "RMSE": 2647.9117243594055,
+            "R2": 0.24952614307403564,
+            "persistence_baseline": {
+                "MAE": 3185.7908143217646,
+                "RMSE": 4153.744344776448,
+                "R2": -0.8467502146670953
+            }
+        },
+        "test": {
+            "MAE": 2425.519775390625,
+            "RMSE": 3046.134763926245,
+            "R2": 0.14820867776870728,
+            "persistence_baseline": {
+                "MAE": 2858.096177685366,
+                "RMSE": 4034.7902817513655,
+                "R2": -0.4944345409423492
+            }
+        }
+    }
+}

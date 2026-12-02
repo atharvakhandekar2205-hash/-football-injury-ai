@@ -1,0 +1,12 @@
+{
+  "dataset_status": "processed",
+  "total_players": 20,
+  "daily_player_records": 1837,
+  "date_min": "2020-06-01",
+  "date_max": "2020-12-13",
+  "active_model": "Not trained \u2014 validated injury labels required",
+  "model_accuracy": null,
+  "risk_categories_available": false,
+  "features_file": "/Users/atharvakhandekar/footballai_clean/footballai_full_output/daily_player_features.csv",
+  "quality_report": "/Users/atharvakhandekar/footballai_clean/footballai_full_output/data_quality_report.json"
+}

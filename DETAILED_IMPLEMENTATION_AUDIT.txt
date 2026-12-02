@@ -1,0 +1,1218 @@
+================================================================================
+FOOTBALLAI — DETAILED IMPLEMENTATION AUDIT
+================================================================================
+
+1. INJURY DATASET INSPECTION
+
+--- datasets_80GB/phase2_outputs/injury_validation_report.csv ---
+Rows: 162
+Columns: 6
+Column names: ['player_name', 'type', 'timestamp', 'date', 'uuid', 'matched_player']
+Missing values:
+player_name         0
+type                0
+timestamp           0
+date                0
+uuid                0
+matched_player    152
+First 5 records:
+                               player_name                    type  timestamp       date                                 uuid matched_player
+TeamA-b58af410-da77-479e-b93c-e03617b9f36d {"right_thigh":"minor"} 2020-03-20 2020-03-20 b58af410-da77-479e-b93c-e03617b9f36d            NaN
+TeamA-5cd7a61b-88b2-46d2-94f8-5a0d4f682d93  {"right_foot":"minor"} 2020-03-20 2020-03-20 5cd7a61b-88b2-46d2-94f8-5a0d4f682d93            NaN
+TeamA-5cd7a61b-88b2-46d2-94f8-5a0d4f682d93  {"right_foot":"minor"} 2020-03-21 2020-03-21 5cd7a61b-88b2-46d2-94f8-5a0d4f682d93            NaN
+TeamA-5cd7a61b-88b2-46d2-94f8-5a0d4f682d93  {"right_foot":"minor"} 2020-03-21 2020-03-21 5cd7a61b-88b2-46d2-94f8-5a0d4f682d93            NaN
+TeamA-5cd7a61b-88b2-46d2-94f8-5a0d4f682d93  {"right_foot":"minor"} 2020-03-22 2020-03-22 5cd7a61b-88b2-46d2-94f8-5a0d4f682d93            NaN
+
+--- datasets_80GB/phase2_outputs/injury_label_validation.csv ---
+Rows: 162
+Columns: 4
+Column names: ['player_name', 'type', 'timestamp', 'date']
+Missing values:
+player_name    0
+type           0
+timestamp      0
+date           0
+First 5 records:
+                               player_name                    type  timestamp       date
+TeamA-b58af410-da77-479e-b93c-e03617b9f36d {"right_thigh":"minor"} 2020-03-20 2020-03-20
+TeamA-5cd7a61b-88b2-46d2-94f8-5a0d4f682d93  {"right_foot":"minor"} 2020-03-20 2020-03-20
+TeamA-5cd7a61b-88b2-46d2-94f8-5a0d4f682d93  {"right_foot":"minor"} 2020-03-21 2020-03-21
+TeamA-5cd7a61b-88b2-46d2-94f8-5a0d4f682d93  {"right_foot":"minor"} 2020-03-21 2020-03-21
+TeamA-5cd7a61b-88b2-46d2-94f8-5a0d4f682d93  {"right_foot":"minor"} 2020-03-22 2020-03-22
+
+--- datasets_80GB/phase5_injury_alignment/injury_gps_date_alignment.csv ---
+Rows: 10
+Columns: 10
+Column names: ['player_name', 'injury_date', 'injury_type', 'gps_days_previous_7d', 'gps_days_previous_28d', 'gps_same_day', 'gps_days_next_7d', 'gps_days_next_28d', 'has_prior_gps', 'has_future_gps']
+Missing values:
+player_name              0
+injury_date              0
+injury_type              0
+gps_days_previous_7d     0
+gps_days_previous_28d    0
+gps_same_day             0
+gps_days_next_7d         0
+gps_days_next_28d        0
+has_prior_gps            0
+has_future_gps           0
+First 5 records:
+                               player_name injury_date                                injury_type  gps_days_previous_7d  gps_days_previous_28d  gps_same_day  gps_days_next_7d  gps_days_next_28d  has_prior_gps  has_future_gps
+TeamB-4405bb1f-56f7-48ba-bfa8-e795e4006952  2020-01-26                     {"left_thigh":"minor"}                     0                      0         False                 0                  0          False           False
+TeamB-4405bb1f-56f7-48ba-bfa8-e795e4006952  2020-01-26                     {"left_thigh":"minor"}                     0                      0         False                 0                  0          False           False
+TeamB-4405bb1f-56f7-48ba-bfa8-e795e4006952  2020-01-26                     {"left_thigh":"minor"}                     0                      0         False                 0                  0          False           False
+TeamB-4405bb1f-56f7-48ba-bfa8-e795e4006952  2020-01-28 {"groin_hip":"minor","left_thigh":"minor"}                     0                      0         False                 0                  0          False           False
+TeamB-4405bb1f-56f7-48ba-bfa8-e795e4006952  2020-01-31 {"groin_hip":"minor","left_thigh":"minor"}                     0                      0         False                 0                  0          False           False
+
+--- datasets_80GB/phase5_injury_alignment/matched_injury_records.csv ---
+Rows: 10
+Columns: 4
+Column names: ['player_name', 'type', 'timestamp', 'date']
+Missing values:
+player_name    0
+type           0
+timestamp      0
+date           0
+First 5 records:
+                               player_name                                       type  timestamp       date
+TeamB-4405bb1f-56f7-48ba-bfa8-e795e4006952                     {"left_thigh":"minor"} 2020-01-26 2020-01-26
+TeamB-4405bb1f-56f7-48ba-bfa8-e795e4006952                     {"left_thigh":"minor"} 2020-01-26 2020-01-26
+TeamB-4405bb1f-56f7-48ba-bfa8-e795e4006952                     {"left_thigh":"minor"} 2020-01-26 2020-01-26
+TeamB-4405bb1f-56f7-48ba-bfa8-e795e4006952 {"groin_hip":"minor","left_thigh":"minor"} 2020-01-28 2020-01-28
+TeamB-4405bb1f-56f7-48ba-bfa8-e795e4006952 {"groin_hip":"minor","left_thigh":"minor"} 2020-01-31 2020-01-31
+
+--- datasets_80GB/phase5_injury_alignment/player_injury_alignment_summary.csv ---
+Rows: 3
+Columns: 9
+Column names: ['player_name', 'injury_records', 'unique_injury_dates', 'injury_dates_with_prior_gps', 'injury_dates_with_future_gps', 'injury_dates_with_same_day_gps', 'gps_recording_dates', 'first_gps_date', 'last_gps_date']
+Missing values:
+player_name                       0
+injury_records                    0
+unique_injury_dates               0
+injury_dates_with_prior_gps       0
+injury_dates_with_future_gps      0
+injury_dates_with_same_day_gps    0
+gps_recording_dates               0
+first_gps_date                    0
+last_gps_date                     0
+First 5 records:
+                               player_name  injury_records  unique_injury_dates  injury_dates_with_prior_gps  injury_dates_with_future_gps  injury_dates_with_same_day_gps  gps_recording_dates first_gps_date last_gps_date
+TeamB-4405bb1f-56f7-48ba-bfa8-e795e4006952               6                    4                            0                             0                               0                  110     2020-06-01    2020-12-13
+TeamB-afc13e53-2c77-48cb-8a78-743663bbb84f               1                    1                            0                             0                               0                  108     2020-06-01    2020-12-13
+TeamB-e4321aef-964a-4fdd-88bd-0bd548b0e93b               3                    3                            0                             0                               0                  101     2020-06-01    2020-12-13
+
+--- datasets_80GB/FINAL_MODEL_PREPARATION/injury_gps_alignment.csv ---
+Rows: 10
+Columns: 6
+Column names: ['player_name', 'type', 'timestamp', 'injury_date', 'date', '_merge']
+Missing values:
+player_name     0
+type            0
+timestamp       0
+injury_date     0
+date           10
+_merge          0
+First 5 records:
+                               player_name                                       type  timestamp injury_date  date    _merge
+TeamB-afc13e53-2c77-48cb-8a78-743663bbb84f                     {"right_foot":"minor"} 26.01.2020  2020-01-26   NaN left_only
+TeamB-4405bb1f-56f7-48ba-bfa8-e795e4006952                     {"left_thigh":"minor"} 26.01.2020  2020-01-26   NaN left_only
+TeamB-4405bb1f-56f7-48ba-bfa8-e795e4006952                     {"left_thigh":"minor"} 26.01.2020  2020-01-26   NaN left_only
+TeamB-4405bb1f-56f7-48ba-bfa8-e795e4006952                     {"left_thigh":"minor"} 26.01.2020  2020-01-26   NaN left_only
+TeamB-4405bb1f-56f7-48ba-bfa8-e795e4006952 {"groin_hip":"minor","left_thigh":"minor"} 28.01.2020  2020-01-28   NaN left_only
+
+
+2. WELLNESS DATA
+
+--- datasets_80GB/soccermon/extracted/subjective/wellness/sleep_duration.csv ---
+Shape: (731, 51)
+Columns: ['SleepDurH Data', 'TeamA-d7299614-fa73-4f69-b5e9-f913e3154ff6', 'TeamA-b58af410-da77-479e-b93c-e03617b9f36d', 'TeamA-5cd7a61b-88b2-46d2-94f8-5a0d4f682d93', 'TeamA-74afe68c-f348-414c-9754-6d6f9df12587', 'TeamA-bcc03f81-2733-45d3-abf1-f7a709c63e68', 'TeamA-2d44f941-2f24-4fc2-afa8-611a091f2e93', 'TeamA-ecdbd8ec-61a7-4131-97ec-3af76f621f65', 'TeamA-e920ae60-5c4b-4597-be27-fc6876dcec33', 'TeamA-af719df9-3e6c-4ad4-9e8e-0c0c45f4f76a', 'TeamA-c4ccf1a6-48c3-4a17-8d6c-eedd12e8680e', 'TeamA-affd6f1d-b364-4700-98bf-8f20896e5ac4', 'TeamA-5a3be598-2f51-426f-95a5-b63d1d7c1b43', 'TeamA-3e5f6e2b-46b7-4890-84a9-3bbb2649af5a', 'TeamA-4051bba7-1170-4c43-b912-8c38815a7625', 'TeamA-560cb066-a8ae-412f-b09f-0d2a6aa0cf05', 'TeamA-5a5b135d-d146-4b4c-b3da-efcd4d203f95', 'TeamA-32fed4b3-d7fc-482d-ba21-c46c58f015b5', 'TeamA-67961019-dbb5-464b-839e-08e5896c2c42', 'TeamA-f20565cc-df22-46a7-aa97-af8ed00601d7', 'TeamA-705923a2-378f-4f8e-8a29-464837b88cdc', 'TeamA-358603ef-b3a3-46b5-b80a-ad64e06b6592', 'TeamA-82a0cc6a-a398-4c89-b5fb-34bc4b53dbea', 'TeamA-78f2ae2c-caf7-47eb-9e84-521f7820182e', 'TeamA-967090b2-87d4-476b-adba-56cfaf65ba87', 'TeamA-7a0fe0d4-c3f7-4ba1-8210-2ee9354d331e', 'TeamA-0362cdd5-7a63-480a-a46a-62a99fb1692f', 'TeamA-c91a44bb-976c-421f-b146-f57e1e5b0846', 'TeamB-2f23d7d5-2326-49ce-b9c8-5a6303f785c5', 'TeamB-f67673c0-d467-4832-9519-55133a2647e5', 'TeamB-48bfd4ea-e9e2-45b5-befc-3383cae87fdf', 'TeamB-4d54416a-8e5f-42c0-8dd0-12700569908f', 'TeamB-70b74270-f655-43cc-a188-1ebc7a828b95', 'TeamB-789547e7-1325-4153-a98d-5ecd497f3668', 'TeamB-afc13e53-2c77-48cb-8a78-743663bbb84f', 'TeamB-a7126274-c2d2-4f4e-9b67-35d376aefacc', 'TeamB-7ab47f4e-6eca-4793-880f-6a0dad3459c3', 'TeamB-4405bb1f-56f7-48ba-bfa8-e795e4006952', 'TeamB-e4321aef-964a-4fdd-88bd-0bd548b0e93b', 'TeamB-ab691983-3544-4a0e-8f70-db44d85cb907', 'TeamB-29c5271b-5c46-455e-91ea-da2abfa8ff3c', 'TeamB-9c845827-99f9-47f4-977d-2200a107a013', 'TeamB-ab5ec6e5-b0f3-401e-8dc5-aa6c5070e255', 'TeamB-d9501f3a-aaa1-4311-8b8b-3a8d3f21480f', 'TeamB-5eba590a-cecb-400f-a92e-08224c7e2e59', 'TeamB-7d41e602-eece-328b-ff7b-118e820865d6', 'TeamB-4b1e23d2-4204-4e16-9991-e0490649079b', 'TeamB-e1f63352-01cb-4688-9486-5c6f1e5cf0cd', 'TeamB-5a921187-19c7-8df4-8f4f-f31e78de5857', 'TeamB-6d568bee-175f-4dcb-9d3a-0f3e8f35de07', 'TeamB-08e35b7b-d2ad-411f-a0de-4e663f14c3c3']
+SleepDurH Data  TeamA-d7299614-fa73-4f69-b5e9-f913e3154ff6  TeamA-b58af410-da77-479e-b93c-e03617b9f36d  TeamA-5cd7a61b-88b2-46d2-94f8-5a0d4f682d93  TeamA-74afe68c-f348-414c-9754-6d6f9df12587  TeamA-bcc03f81-2733-45d3-abf1-f7a709c63e68  TeamA-2d44f941-2f24-4fc2-afa8-611a091f2e93  TeamA-ecdbd8ec-61a7-4131-97ec-3af76f621f65  TeamA-e920ae60-5c4b-4597-be27-fc6876dcec33  TeamA-af719df9-3e6c-4ad4-9e8e-0c0c45f4f76a  TeamA-c4ccf1a6-48c3-4a17-8d6c-eedd12e8680e  TeamA-affd6f1d-b364-4700-98bf-8f20896e5ac4  TeamA-5a3be598-2f51-426f-95a5-b63d1d7c1b43  TeamA-3e5f6e2b-46b7-4890-84a9-3bbb2649af5a  TeamA-4051bba7-1170-4c43-b912-8c38815a7625  TeamA-560cb066-a8ae-412f-b09f-0d2a6aa0cf05  TeamA-5a5b135d-d146-4b4c-b3da-efcd4d203f95  TeamA-32fed4b3-d7fc-482d-ba21-c46c58f015b5  TeamA-67961019-dbb5-464b-839e-08e5896c2c42  TeamA-f20565cc-df22-46a7-aa97-af8ed00601d7  TeamA-705923a2-378f-4f8e-8a29-464837b88cdc  TeamA-358603ef-b3a3-46b5-b80a-ad64e06b6592  TeamA-82a0cc6a-a398-4c89-b5fb-34bc4b53dbea  TeamA-78f2ae2c-caf7-47eb-9e84-521f7820182e  TeamA-967090b2-87d4-476b-adba-56cfaf65ba87  TeamA-7a0fe0d4-c3f7-4ba1-8210-2ee9354d331e  TeamA-0362cdd5-7a63-480a-a46a-62a99fb1692f  TeamA-c91a44bb-976c-421f-b146-f57e1e5b0846  TeamB-2f23d7d5-2326-49ce-b9c8-5a6303f785c5  TeamB-f67673c0-d467-4832-9519-55133a2647e5  TeamB-48bfd4ea-e9e2-45b5-befc-3383cae87fdf  TeamB-4d54416a-8e5f-42c0-8dd0-12700569908f  TeamB-70b74270-f655-43cc-a188-1ebc7a828b95  TeamB-789547e7-1325-4153-a98d-5ecd497f3668  TeamB-afc13e53-2c77-48cb-8a78-743663bbb84f  TeamB-a7126274-c2d2-4f4e-9b67-35d376aefacc  TeamB-7ab47f4e-6eca-4793-880f-6a0dad3459c3  TeamB-4405bb1f-56f7-48ba-bfa8-e795e4006952  TeamB-e4321aef-964a-4fdd-88bd-0bd548b0e93b  TeamB-ab691983-3544-4a0e-8f70-db44d85cb907  TeamB-29c5271b-5c46-455e-91ea-da2abfa8ff3c  TeamB-9c845827-99f9-47f4-977d-2200a107a013  TeamB-ab5ec6e5-b0f3-401e-8dc5-aa6c5070e255  TeamB-d9501f3a-aaa1-4311-8b8b-3a8d3f21480f  TeamB-5eba590a-cecb-400f-a92e-08224c7e2e59  TeamB-7d41e602-eece-328b-ff7b-118e820865d6  TeamB-4b1e23d2-4204-4e16-9991-e0490649079b  TeamB-e1f63352-01cb-4688-9486-5c6f1e5cf0cd  TeamB-5a921187-19c7-8df4-8f4f-f31e78de5857  TeamB-6d568bee-175f-4dcb-9d3a-0f3e8f35de07  TeamB-08e35b7b-d2ad-411f-a0de-4e663f14c3c3
+    01.01.2020                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN
+    02.01.2020                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN
+    03.01.2020                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN
+    04.01.2020                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN
+    05.01.2020                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN
+
+--- datasets_80GB/soccermon/extracted/subjective/wellness/sleep_quality.csv ---
+Shape: (731, 51)
+Columns: ['SleepQuality Data', 'TeamA-d7299614-fa73-4f69-b5e9-f913e3154ff6', 'TeamA-b58af410-da77-479e-b93c-e03617b9f36d', 'TeamA-5cd7a61b-88b2-46d2-94f8-5a0d4f682d93', 'TeamA-74afe68c-f348-414c-9754-6d6f9df12587', 'TeamA-bcc03f81-2733-45d3-abf1-f7a709c63e68', 'TeamA-2d44f941-2f24-4fc2-afa8-611a091f2e93', 'TeamA-ecdbd8ec-61a7-4131-97ec-3af76f621f65', 'TeamA-e920ae60-5c4b-4597-be27-fc6876dcec33', 'TeamA-af719df9-3e6c-4ad4-9e8e-0c0c45f4f76a', 'TeamA-c4ccf1a6-48c3-4a17-8d6c-eedd12e8680e', 'TeamA-affd6f1d-b364-4700-98bf-8f20896e5ac4', 'TeamA-5a3be598-2f51-426f-95a5-b63d1d7c1b43', 'TeamA-3e5f6e2b-46b7-4890-84a9-3bbb2649af5a', 'TeamA-4051bba7-1170-4c43-b912-8c38815a7625', 'TeamA-560cb066-a8ae-412f-b09f-0d2a6aa0cf05', 'TeamA-5a5b135d-d146-4b4c-b3da-efcd4d203f95', 'TeamA-32fed4b3-d7fc-482d-ba21-c46c58f015b5', 'TeamA-67961019-dbb5-464b-839e-08e5896c2c42', 'TeamA-f20565cc-df22-46a7-aa97-af8ed00601d7', 'TeamA-705923a2-378f-4f8e-8a29-464837b88cdc', 'TeamA-358603ef-b3a3-46b5-b80a-ad64e06b6592', 'TeamA-82a0cc6a-a398-4c89-b5fb-34bc4b53dbea', 'TeamA-78f2ae2c-caf7-47eb-9e84-521f7820182e', 'TeamA-967090b2-87d4-476b-adba-56cfaf65ba87', 'TeamA-7a0fe0d4-c3f7-4ba1-8210-2ee9354d331e', 'TeamA-0362cdd5-7a63-480a-a46a-62a99fb1692f', 'TeamA-c91a44bb-976c-421f-b146-f57e1e5b0846', 'TeamB-2f23d7d5-2326-49ce-b9c8-5a6303f785c5', 'TeamB-f67673c0-d467-4832-9519-55133a2647e5', 'TeamB-48bfd4ea-e9e2-45b5-befc-3383cae87fdf', 'TeamB-4d54416a-8e5f-42c0-8dd0-12700569908f', 'TeamB-70b74270-f655-43cc-a188-1ebc7a828b95', 'TeamB-789547e7-1325-4153-a98d-5ecd497f3668', 'TeamB-afc13e53-2c77-48cb-8a78-743663bbb84f', 'TeamB-a7126274-c2d2-4f4e-9b67-35d376aefacc', 'TeamB-7ab47f4e-6eca-4793-880f-6a0dad3459c3', 'TeamB-4405bb1f-56f7-48ba-bfa8-e795e4006952', 'TeamB-e4321aef-964a-4fdd-88bd-0bd548b0e93b', 'TeamB-ab691983-3544-4a0e-8f70-db44d85cb907', 'TeamB-29c5271b-5c46-455e-91ea-da2abfa8ff3c', 'TeamB-9c845827-99f9-47f4-977d-2200a107a013', 'TeamB-ab5ec6e5-b0f3-401e-8dc5-aa6c5070e255', 'TeamB-d9501f3a-aaa1-4311-8b8b-3a8d3f21480f', 'TeamB-5eba590a-cecb-400f-a92e-08224c7e2e59', 'TeamB-7d41e602-eece-328b-ff7b-118e820865d6', 'TeamB-4b1e23d2-4204-4e16-9991-e0490649079b', 'TeamB-e1f63352-01cb-4688-9486-5c6f1e5cf0cd', 'TeamB-5a921187-19c7-8df4-8f4f-f31e78de5857', 'TeamB-6d568bee-175f-4dcb-9d3a-0f3e8f35de07', 'TeamB-08e35b7b-d2ad-411f-a0de-4e663f14c3c3']
+SleepQuality Data  TeamA-d7299614-fa73-4f69-b5e9-f913e3154ff6  TeamA-b58af410-da77-479e-b93c-e03617b9f36d  TeamA-5cd7a61b-88b2-46d2-94f8-5a0d4f682d93  TeamA-74afe68c-f348-414c-9754-6d6f9df12587  TeamA-bcc03f81-2733-45d3-abf1-f7a709c63e68  TeamA-2d44f941-2f24-4fc2-afa8-611a091f2e93  TeamA-ecdbd8ec-61a7-4131-97ec-3af76f621f65  TeamA-e920ae60-5c4b-4597-be27-fc6876dcec33  TeamA-af719df9-3e6c-4ad4-9e8e-0c0c45f4f76a  TeamA-c4ccf1a6-48c3-4a17-8d6c-eedd12e8680e  TeamA-affd6f1d-b364-4700-98bf-8f20896e5ac4  TeamA-5a3be598-2f51-426f-95a5-b63d1d7c1b43  TeamA-3e5f6e2b-46b7-4890-84a9-3bbb2649af5a  TeamA-4051bba7-1170-4c43-b912-8c38815a7625  TeamA-560cb066-a8ae-412f-b09f-0d2a6aa0cf05  TeamA-5a5b135d-d146-4b4c-b3da-efcd4d203f95  TeamA-32fed4b3-d7fc-482d-ba21-c46c58f015b5  TeamA-67961019-dbb5-464b-839e-08e5896c2c42  TeamA-f20565cc-df22-46a7-aa97-af8ed00601d7  TeamA-705923a2-378f-4f8e-8a29-464837b88cdc  TeamA-358603ef-b3a3-46b5-b80a-ad64e06b6592  TeamA-82a0cc6a-a398-4c89-b5fb-34bc4b53dbea  TeamA-78f2ae2c-caf7-47eb-9e84-521f7820182e  TeamA-967090b2-87d4-476b-adba-56cfaf65ba87  TeamA-7a0fe0d4-c3f7-4ba1-8210-2ee9354d331e  TeamA-0362cdd5-7a63-480a-a46a-62a99fb1692f  TeamA-c91a44bb-976c-421f-b146-f57e1e5b0846  TeamB-2f23d7d5-2326-49ce-b9c8-5a6303f785c5  TeamB-f67673c0-d467-4832-9519-55133a2647e5  TeamB-48bfd4ea-e9e2-45b5-befc-3383cae87fdf  TeamB-4d54416a-8e5f-42c0-8dd0-12700569908f  TeamB-70b74270-f655-43cc-a188-1ebc7a828b95  TeamB-789547e7-1325-4153-a98d-5ecd497f3668  TeamB-afc13e53-2c77-48cb-8a78-743663bbb84f  TeamB-a7126274-c2d2-4f4e-9b67-35d376aefacc  TeamB-7ab47f4e-6eca-4793-880f-6a0dad3459c3  TeamB-4405bb1f-56f7-48ba-bfa8-e795e4006952  TeamB-e4321aef-964a-4fdd-88bd-0bd548b0e93b  TeamB-ab691983-3544-4a0e-8f70-db44d85cb907  TeamB-29c5271b-5c46-455e-91ea-da2abfa8ff3c  TeamB-9c845827-99f9-47f4-977d-2200a107a013  TeamB-ab5ec6e5-b0f3-401e-8dc5-aa6c5070e255  TeamB-d9501f3a-aaa1-4311-8b8b-3a8d3f21480f  TeamB-5eba590a-cecb-400f-a92e-08224c7e2e59  TeamB-7d41e602-eece-328b-ff7b-118e820865d6  TeamB-4b1e23d2-4204-4e16-9991-e0490649079b  TeamB-e1f63352-01cb-4688-9486-5c6f1e5cf0cd  TeamB-5a921187-19c7-8df4-8f4f-f31e78de5857  TeamB-6d568bee-175f-4dcb-9d3a-0f3e8f35de07  TeamB-08e35b7b-d2ad-411f-a0de-4e663f14c3c3
+       01.01.2020                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN
+       02.01.2020                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN
+       03.01.2020                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN
+       04.01.2020                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN
+       05.01.2020                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN                                         NaN
+
+
+3. BACKEND IMPLEMENTATION
+
+--- backend/main.py ---
+0001: from pathlib import Path
+0002: import shutil
+0003: import pandas as pd
+0004: import joblib
+0005: 
+0006: from fastapi import FastAPI, HTTPException, UploadFile, File
+0007: from fastapi.middleware.cors import CORSMiddleware
+0008: from pydantic import BaseModel, Field
+0009: from typing import Optional
+0010: 
+0011: from database.connection import (
+0012:     get_connection,
+0013:     initialize_database
+0014: )
+0015: from services.prediction_service import calculate_risk
+0016: from ml.train import train_model, MODEL_PATH
+0017: 
+0018: BASE_DIR = Path(__file__).resolve().parent
+0019: UPLOAD_DIR = BASE_DIR / "uploads"
+0020: UPLOAD_DIR.mkdir(exist_ok=True)
+0021: 
+0022: app = FastAPI(
+0023:     title="Football Injury AI",
+0024:     description="Football player workload and injury-risk analytics API",
+0025:     version="2.0.0"
+0026: )
+0027: 
+0028: app.add_middleware(
+0029:     CORSMiddleware,
+0030:     allow_origins=[
+0031:         "http://localhost:5173",
+0032:         "http://localhost:5174",
+0033:         "http://127.0.0.1:5173",
+0034:         "http://127.0.0.1:5174"
+0035:     ],
+0036:     allow_credentials=True,
+0037:     allow_methods=["*"],
+0038:     allow_headers=["*"]
+0039: )
+0040: 
+0041: @app.on_event("startup")
+0042: def startup():
+0043:     initialize_database()
+0044: 
+0045: 
+0046: class PlayerInput(BaseModel):
+0047:     name: str = Field(min_length=1, max_length=100)
+0048:     age: Optional[int] = Field(default=None, ge=15, le=60)
+0049:     position: Optional[str] = None
+0050:     team: Optional[str] = None
+0051:     minutes_played: float = Field(default=0, ge=0)
+0052: 
+0053: 
+0054: class WorkloadInput(BaseModel):
+0055:     player_id: int
+0056:     duration_minutes: float = Field(gt=0, le=300)
+0057:     intensity: float = Field(ge=0, le=10)
+0058:     distance_km: float = Field(default=0, ge=0)
+0059:     training_date: Optional[str] = None
+0060: 
+0061: 
+0062: class PredictionInput(BaseModel):
+0063:     player_id: int
+0064:     previous_injuries: int = Field(default=0, ge=0, le=20)
+0065: 
+0066: 
+0067: @app.get("/")
+0068: def home():
+0069:     return {
+0070:         "message": "Football Injury AI backend is running",
+0071:         "status": "active",
+0072:         "version": "2.0.0"
+0073:     }
+0074: 
+0075: 
+0076: @app.get("/api/health")
+0077: def health():
+0078:     return {"status": "healthy", "database": "connected"}
+0079: 
+0080: 
+0081: @app.get("/api/dashboard")
+0082: def dashboard():
+0083:     with get_connection() as conn:
+0084:         total = conn.execute(
+0085:             "SELECT COUNT(*) FROM players"
+0086:         ).fetchone()[0]
+0087: 
+0088:         predictions = conn.execute(
+0089:             "SELECT risk_level, COUNT(*) AS count FROM predictions "
+0090:             "GROUP BY risk_level"
+0091:         ).fetchall()
+0092: 
+0093:         counts = {r["risk_level"]: r["count"] for r in predictions}
+0094: 
+0095:     model_accuracy = 0.0
+0096:     active_model = "Not trained"
+0097: 
+0098:     if MODEL_PATH.exists():
+0099:         saved = joblib.load(MODEL_PATH)
+0100:         model_accuracy = saved["metrics"]["accuracy"]
+0101:         active_model = "Random Forest"
+0102: 
+0103:     return {
+0104:         "total_players": total,
+0105:         "high_risk_players": counts.get("High", 0),
+0106:         "moderate_risk_players": counts.get("Moderate", 0),
+0107:         "low_risk_players": counts.get("Low", 0),
+0108:         "model_accuracy": model_accuracy,
+0109:         "active_model": active_model
+0110:     }
+0111: 
+0112: 
+0113: @app.post("/api/players")
+0114: def create_player(player: PlayerInput):
+0115:     with get_connection() as conn:
+0116:         cursor = conn.execute(
+0117:             """INSERT INTO players
+0118:             (name, age, position, team, minutes_played)
+0119:             VALUES (?, ?, ?, ?, ?)""",
+0120:             (player.name, player.age, player.position,
+0121:              player.team, player.minutes_played)
+0122:         )
+0123:         return {"id": cursor.lastrowid, **player.model_dump()}
+0124: 
+0125: 
+0126: @app.get("/api/players")
+0127: def get_players(search: Optional[str] = None):
+0128:     with get_connection() as conn:
+0129:         if search:
+0130:             rows = conn.execute(
+0131:                 "SELECT * FROM players WHERE name LIKE ? OR team LIKE ? ORDER BY id DESC",
+0132:                 (f"%{search}%", f"%{search}%")
+0133:             ).fetchall()
+0134:         else:
+0135:             rows = conn.execute(
+0136:                 "SELECT * FROM players ORDER BY id DESC"
+0137:             ).fetchall()
+0138: 
+0139:         return [dict(row) for row in rows]
+0140: 
+0141: 
+0142: @app.get("/api/players/{player_id}")
+0143: def get_player(player_id: int):
+0144:     with get_connection() as conn:
+0145:         row = conn.execute(
+0146:             "SELECT * FROM players WHERE id = ?", (player_id,)
+0147:         ).fetchone()
+0148: 
+0149:     if not row:
+0150:         raise HTTPException(404, "Player not found")
+0151: 
+0152:     return dict(row)
+0153: 
+0154: 
+0155: @app.put("/api/players/{player_id}")
+0156: def update_player(player_id: int, player: PlayerInput):
+0157:     with get_connection() as conn:
+0158:         cursor = conn.execute(
+0159:             """UPDATE players SET name=?, age=?, position=?,
+0160:             team=?, minutes_played=? WHERE id=?""",
+0161:             (player.name, player.age, player.position,
+0162:              player.team, player.minutes_played, player_id)
+0163:         )
+0164: 
+0165:         if cursor.rowcount == 0:
+0166:             raise HTTPException(404, "Player not found")
+0167: 
+0168:     return {"message": "Player updated", "id": player_id}
+0169: 
+0170: 
+0171: @app.delete("/api/players/{player_id}")
+0172: def delete_player(player_id: int):
+0173:     with get_connection() as conn:
+0174:         cursor = conn.execute(
+0175:             "DELETE FROM players WHERE id=?", (player_id,)
+0176:         )
+0177: 
+0178:         if cursor.rowcount == 0:
+0179:             raise HTTPException(404, "Player not found")
+0180: 
+0181:     return {"message": "Player deleted"}
+0182: 
+0183: 
+0184: @app.post("/api/workload")
+0185: def add_workload(data: WorkloadInput):
+0186:     with get_connection() as conn:
+0187:         player = conn.execute(
+0188:             "SELECT id FROM players WHERE id=?", (data.player_id,)
+0189:         ).fetchone()
+0190: 
+0191:         if not player:
+0192:             raise HTTPException(404, "Player not found")
+0193: 
+0194:         cursor = conn.execute(
+0195:             """INSERT INTO workloads
+0196:             (player_id, training_date, duration_minutes, intensity, distance_km)
+0197:             VALUES (?, COALESCE(?, DATE('now')), ?, ?, ?)""",
+0198:             (data.player_id, data.training_date,
+0199:              data.duration_minutes, data.intensity, data.distance_km)
+0200:         )
+0201: 
+0202:     return {"message": "Workload recorded", "id": cursor.lastrowid}
+0203: 
+0204: 
+0205: @app.get("/api/workload/{player_id}")
+0206: def get_workload(player_id: int):
+0207:     with get_connection() as conn:
+0208:         rows = conn.execute(
+0209:             """SELECT * FROM workloads
+0210:             WHERE player_id=? ORDER BY training_date DESC""",
+0211:             (player_id,)
+0212:         ).fetchall()
+0213: 
+0214:     return [dict(row) for row in rows]
+0215: 
+0216: 
+0217: @app.post("/api/injury/predict")
+0218: def predict_injury(data: PredictionInput):
+0219:     with get_connection() as conn:
+0220:         player = conn.execute(
+0221:             "SELECT id, name FROM players WHERE id=?",
+0222:             (data.player_id,)
+0223:         ).fetchone()
+0224: 
+0225:         if not player:
+0226:             raise HTTPException(404, "Player not found")
+0227: 
+0228:         latest = conn.execute(
+0229:             """SELECT duration_minutes, intensity
+0230:             FROM workloads WHERE player_id=?
+0231:             ORDER BY training_date DESC, id DESC LIMIT 1""",
+0232:             (data.player_id,)
+0233:         ).fetchone()
+0234: 
+0235:         if not latest:
+0236:             raise HTTPException(
+0237:                 400, "Record player workload before requesting screening"
+0238:             )
+0239: 
+0240:         result = calculate_risk(
+0241:             latest["duration_minutes"],
+0242:             latest["intensity"],
+0243:             data.previous_injuries
+0244:         )
+0245: 
+0246:         conn.execute(
+0247:             """INSERT INTO predictions
+0248:             (player_id, risk_score, risk_level, method)
+0249:             VALUES (?, ?, ?, ?)""",
+0250:             (data.player_id, result["risk_score"],
+0251:              result["risk_level"], result["method"])
+0252:         )
+0253: 
+0254:     return {
+0255:         "player": dict(player),
+0256:         **result
+0257:     }
+0258: 
+0259: 
+0260: @app.get("/api/injury/predictions")
+0261: def get_predictions():
+0262:     with get_connection() as conn:
+0263:         rows = conn.execute(
+0264:             """SELECT predictions.*, players.name AS player_name
+0265:             FROM predictions JOIN players
+0266:             ON predictions.player_id=players.id
+0267:             ORDER BY predictions.created_at DESC"""
+0268:         ).fetchall()
+0269: 
+0270:     return [dict(row) for row in rows]
+0271: 
+0272: 
+0273: @app.post("/api/datasets/upload")
+0274: async def upload_dataset(file: UploadFile = File(...)):
+0275:     if not file.filename or not file.filename.lower().endswith(".csv"):
+0276:         raise HTTPException(400, "Only CSV files are supported")
+0277: 
+0278:     safe_name = Path(file.filename).name
+0279:     destination = UPLOAD_DIR / safe_name
+0280: 
+0281:     try:
+0282:         content = await file.read()
+0283: 
+0284:         if len(content) > 25 * 1024 * 1024:
+0285:             raise HTTPException(413, "Maximum file size is 25 MB")
+0286: 
+0287:         destination.write_bytes(content)
+0288:         df = pd.read_csv(destination)
+0289: 
+0290:         if df.empty:
+0291:             destination.unlink(missing_ok=True)
+0292:             raise HTTPException(400, "CSV file is empty")
+0293: 
+0294:         with get_connection() as conn:
+0295:             cursor = conn.execute(
+0296:                 """INSERT INTO datasets
+0297:                 (filename, rows, columns_count)
+0298:                 VALUES (?, ?, ?)""",
+0299:                 (safe_name, len(df), len(df.columns))
+0300:             )
+0301: 
+0302:         return {
+0303:             "dataset_id": cursor.lastrowid,
+0304:             "filename": safe_name,
+0305:             "rows": len(df),
+0306:             "columns": list(df.columns),
+0307:             "message": "Dataset uploaded successfully"
+0308:         }
+0309: 
+0310:     except HTTPException:
+0311:         raise
+0312:     except Exception as exc:
+0313:         destination.unlink(missing_ok=True)
+0314:         raise HTTPException(400, f"Invalid CSV: {exc}")
+0315:     finally:
+0316:         await file.close()
+0317: 
+0318: 
+0319: @app.get("/api/datasets")
+0320: def get_datasets():
+0321:     with get_connection() as conn:
+0322:         rows = conn.execute(
+0323:             "SELECT * FROM datasets ORDER BY id DESC"
+0324:         ).fetchall()
+0325: 
+0326:     return [dict(row) for row in rows]
+0327: 
+0328: 
+0329: @app.post("/api/ml/train")
+0330: def train_injury_model(filename: str, target_column: str):
+0331:     path = UPLOAD_DIR / Path(filename).name
+0332: 
+0333:     if not path.exists():
+0334:         raise HTTPException(404, "Dataset not found")
+0335: 
+0336:     try:
+0337:         return train_model(path, target_column)
+0338:     except ValueError as exc:
+0339:         raise HTTPException(400, str(exc))
+0340:     except Exception as exc:
+0341:         raise HTTPException(500, f"Training failed: {exc}")
+0342: 
+0343: 
+0344: @app.get("/api/ml/status")
+0345: def model_status():
+0346:     if not MODEL_PATH.exists():
+0347:         return {
+0348:             "trained": False,
+0349:             "message": "No trained ML model available"
+0350:         }
+... FILE OUTPUT TRUNCATED ...
+
+--- backend/services/prediction_service.py ---
+0001: def calculate_risk(duration_minutes, intensity, previous_injuries=0):
+0002:     """
+0003:     Transparent baseline screening score.
+0004:     This is NOT a clinically validated injury probability.
+0005:     """
+0006: 
+0007:     duration = max(0, min(float(duration_minutes), 240))
+0008:     intensity = max(0, min(float(intensity), 10))
+0009:     injuries = max(0, min(int(previous_injuries), 10))
+0010: 
+0011:     score = (
+0012:         duration / 240 * 35
+0013:         + intensity / 10 * 45
+0014:         + min(injuries, 3) / 3 * 20
+0015:     )
+0016: 
+0017:     score = round(min(score, 100), 2)
+0018: 
+0019:     if score >= 70:
+0020:         level = "High"
+0021:     elif score >= 40:
+0022:         level = "Moderate"
+0023:     else:
+0024:         level = "Low"
+0025: 
+0026:     return {
+0027:         "risk_score": score,
+0028:         "risk_level": level,
+0029:         "method": "Baseline workload screening heuristic",
+0030:         "is_trained_ml": False,
+0031:         "disclaimer": "Not a clinically validated injury probability."
+0032:     }
+
+--- backend/ml/train.py ---
+0001: from pathlib import Path
+0002: import joblib
+0003: import pandas as pd
+0004: 
+0005: from sklearn.model_selection import train_test_split
+0006: from sklearn.compose import ColumnTransformer
+0007: from sklearn.pipeline import Pipeline
+0008: from sklearn.impute import SimpleImputer
+0009: from sklearn.preprocessing import OneHotEncoder, StandardScaler
+0010: from sklearn.ensemble import RandomForestClassifier
+0011: from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
+0012: 
+0013: MODEL_PATH = Path(__file__).resolve().parent.parent / "trained_models" / "injury_model.joblib"
+0014: 
+0015: def train_model(csv_path, target_column):
+0016:     df = pd.read_csv(csv_path)
+0017: 
+0018:     if target_column not in df.columns:
+0019:         raise ValueError(f"Target column '{target_column}' not found.")
+0020: 
+0021:     df = df.dropna(subset=[target_column])
+0022: 
+0023:     if len(df) < 20:
+0024:         raise ValueError("At least 20 labelled rows are required.")
+0025: 
+0026:     X = df.drop(columns=[target_column])
+0027:     y = df[target_column]
+0028: 
+0029:     if y.nunique() < 2:
+0030:         raise ValueError("Target must contain at least two classes.")
+0031: 
+0032:     if y.value_counts().min() < 2:
+0033:         raise ValueError("Each target class needs at least two examples.")
+0034: 
+0035:     numeric = X.select_dtypes(include="number").columns.tolist()
+0036:     categorical = X.select_dtypes(exclude="number").columns.tolist()
+0037: 
+0038:     transformers = []
+0039: 
+0040:     if numeric:
+0041:         transformers.append(("numeric", Pipeline([
+0042:             ("imputer", SimpleImputer(strategy="median")),
+0043:             ("scaler", StandardScaler())
+0044:         ]), numeric))
+0045: 
+0046:     if categorical:
+0047:         transformers.append(("categorical", Pipeline([
+0048:             ("imputer", SimpleImputer(strategy="most_frequent")),
+0049:             ("encoder", OneHotEncoder(handle_unknown="ignore"))
+0050:         ]), categorical))
+0051: 
+0052:     preprocessor = ColumnTransformer(transformers)
+0053: 
+0054:     model = Pipeline([
+0055:         ("preprocessor", preprocessor),
+0056:         ("classifier", RandomForestClassifier(
+0057:             n_estimators=200,
+0058:             random_state=42,
+0059:             class_weight="balanced"
+0060:         ))
+0061:     ])
+0062: 
+0063:     X_train, X_test, y_train, y_test = train_test_split(
+0064:         X, y, test_size=0.2, random_state=42, stratify=y
+0065:     )
+0066: 
+0067:     model.fit(X_train, y_train)
+0068:     predictions = model.predict(X_test)
+0069: 
+0070:     metrics = {
+0071:         "accuracy": round(accuracy_score(y_test, predictions) * 100, 2),
+0072:         "precision": round(precision_score(
+0073:             y_test, predictions, average="weighted", zero_division=0
+0074:         ) * 100, 2),
+0075:         "recall": round(recall_score(
+0076:             y_test, predictions, average="weighted", zero_division=0
+0077:         ) * 100, 2),
+0078:         "f1_score": round(f1_score(
+0079:             y_test, predictions, average="weighted", zero_division=0
+0080:         ) * 100, 2)
+0081:     }
+0082: 
+0083:     MODEL_PATH.parent.mkdir(exist_ok=True)
+0084:     joblib.dump({
+0085:         "model": model,
+0086:         "features": list(X.columns),
+0087:         "target": target_column,
+0088:         "metrics": metrics
+0089:     }, MODEL_PATH)
+0090: 
+0091:     return {
+0092:         "status": "trained",
+0093:         "training_rows": len(X_train),
+0094:         "testing_rows": len(X_test),
+0095:         "metrics": metrics,
+0096:         "model_path": str(MODEL_PATH)
+0097:     }
+
+--- backend/database/connection.py ---
+0001: import sqlite3
+0002: from pathlib import Path
+0003: 
+0004: DB_PATH = Path(__file__).resolve().parent.parent / "football_injury.db"
+0005: 
+0006: def get_connection():
+0007:     conn = sqlite3.connect(DB_PATH)
+0008:     conn.row_factory = sqlite3.Row
+0009:     conn.execute("PRAGMA foreign_keys = ON")
+0010:     return conn
+0011: 
+0012: def initialize_database():
+0013:     with get_connection() as conn:
+0014:         conn.executescript("""
+0015:         CREATE TABLE IF NOT EXISTS players (
+0016:             id INTEGER PRIMARY KEY AUTOINCREMENT,
+0017:             name TEXT NOT NULL,
+0018:             age INTEGER,
+0019:             position TEXT,
+0020:             team TEXT,
+0021:             minutes_played REAL DEFAULT 0,
+0022:             created_at TEXT DEFAULT CURRENT_TIMESTAMP
+0023:         );
+0024: 
+0025:         CREATE TABLE IF NOT EXISTS workloads (
+0026:             id INTEGER PRIMARY KEY AUTOINCREMENT,
+0027:             player_id INTEGER NOT NULL,
+0028:             training_date TEXT DEFAULT CURRENT_DATE,
+0029:             duration_minutes REAL NOT NULL,
+0030:             intensity REAL NOT NULL,
+0031:             distance_km REAL DEFAULT 0,
+0032:             FOREIGN KEY(player_id) REFERENCES players(id) ON DELETE CASCADE
+0033:         );
+0034: 
+0035:         CREATE TABLE IF NOT EXISTS predictions (
+0036:             id INTEGER PRIMARY KEY AUTOINCREMENT,
+0037:             player_id INTEGER NOT NULL,
+0038:             risk_score REAL NOT NULL,
+0039:             risk_level TEXT NOT NULL,
+0040:             method TEXT NOT NULL,
+0041:             created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+0042:             FOREIGN KEY(player_id) REFERENCES players(id) ON DELETE CASCADE
+0043:         );
+0044: 
+0045:         CREATE TABLE IF NOT EXISTS datasets (
+0046:             id INTEGER PRIMARY KEY AUTOINCREMENT,
+0047:             filename TEXT NOT NULL,
+0048:             rows INTEGER,
+0049:             columns_count INTEGER,
+0050:             uploaded_at TEXT DEFAULT CURRENT_TIMESTAMP
+0051:         );
+0052:         """)
+
+--- video-processing/src/pose_analysis.py ---
+0001: import cv2
+0002: import mediapipe as mp
+0003: import pandas as pd
+0004: import numpy as np
+0005: import os
+0006: import argparse
+0007: 
+0008: # Initialize MediaPipe
+0009: mp_pose = mp.solutions.pose
+0010: mp_drawing = mp.solutions.drawing_utils
+0011: 
+0012: 
+0013: def calculate_angle(a, b, c):
+0014: 
+0015:     a = np.array(a)
+0016:     b = np.array(b)
+0017:     c = np.array(c)
+0018: 
+0019:     radians = np.arctan2(
+0020:         c[1] - b[1],
+0021:         c[0] - b[0]
+0022:     ) - np.arctan2(
+0023:         a[1] - b[1],
+0024:         a[0] - b[0]
+0025:     )
+0026: 
+0027:     angle = np.abs(radians * 180.0 / np.pi)
+0028: 
+0029:     if angle > 180:
+0030:         angle = 360 - angle
+0031: 
+0032:     return angle
+0033: 
+0034: 
+0035: def process_video(input_path, output_path, csv_path):
+0036: 
+0037:     cap = cv2.VideoCapture(input_path)
+0038: 
+0039:     if not cap.isOpened():
+0040:         raise ValueError("Could not open input video")
+0041: 
+0042:     fps = cap.get(cv2.CAP_PROP_FPS)
+0043:     width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
+0044:     height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+0045: 
+0046:     if fps <= 0:
+0047:         fps = 30
+0048: 
+0049:     fourcc = cv2.VideoWriter_fourcc(*'mp4v')
+0050: 
+0051:     writer = cv2.VideoWriter(
+0052:         output_path,
+0053:         fourcc,
+0054:         fps,
+0055:         (width, height)
+0056:     )
+0057: 
+0058:     if not writer.isOpened():
+0059:         cap.release()
+0060:         raise ValueError("Could not create output video")
+0061: 
+0062:     results_data = []
+0063: 
+0064:     frame_number = 0
+0065: 
+0066:     with mp_pose.Pose(
+0067:         static_image_mode=False,
+0068:         model_complexity=2,
+0069:         smooth_landmarks=True,
+0070:         enable_segmentation=False,
+0071:         min_detection_confidence=0.5,
+0072:         min_tracking_confidence=0.5
+0073:     ) as pose:
+0074: 
+0075:         while cap.isOpened():
+0076: 
+0077:             success, frame = cap.read()
+0078: 
+0079:             if not success:
+0080:                 break
+0081: 
+0082:             frame_number += 1
+0083: 
+0084:             rgb_frame = cv2.cvtColor(
+0085:                 frame,
+0086:                 cv2.COLOR_BGR2RGB
+0087:             )
+0088: 
+0089:             results = pose.process(rgb_frame)
+0090: 
+0091:             if results.pose_landmarks:
+0092: 
+0093:                 landmarks = results.pose_landmarks.landmark
+0094: 
+0095:                 # Extract landmarks
+0096:                 landmark_data = {
+0097:                     "frame": frame_number,
+0098:                     "timestamp": frame_number / fps
+0099:                 }
+0100: 
+0101:                 for index, landmark in enumerate(landmarks):
+0102: 
+0103:                     name = mp_pose.PoseLandmark(
+0104:                         index
+0105:                     ).name.lower()
+0106: 
+0107:                     landmark_data[f"{name}_x"] = landmark.x
+0108:                     landmark_data[f"{name}_y"] = landmark.y
+0109:                     landmark_data[f"{name}_z"] = landmark.z
+0110: 
+0111:                     landmark_data[
+0112:                         f"{name}_visibility"
+0113:                     ] = landmark.visibility
+0114: 
+0115:                 # Calculate joint angles
+0116: 
+0117:                 def point(landmark):
+0118:                     return [
+0119:                         landmarks[landmark.value].x,
+0120:                         landmarks[landmark.value].y
+0121:                     ]
+0122: 
+0123:                 left_knee = calculate_angle(
+0124:                     point(mp_pose.PoseLandmark.LEFT_HIP),
+0125:                     point(mp_pose.PoseLandmark.LEFT_KNEE),
+0126:                     point(mp_pose.PoseLandmark.LEFT_ANKLE)
+0127:                 )
+0128: 
+0129:                 right_knee = calculate_angle(
+0130:                     point(mp_pose.PoseLandmark.RIGHT_HIP),
+0131:                     point(mp_pose.PoseLandmark.RIGHT_KNEE),
+0132:                     point(mp_pose.PoseLandmark.RIGHT_ANKLE)
+0133:                 )
+0134: 
+0135:                 left_hip = calculate_angle(
+0136:                     point(mp_pose.PoseLandmark.LEFT_SHOULDER),
+0137:                     point(mp_pose.PoseLandmark.LEFT_HIP),
+0138:                     point(mp_pose.PoseLandmark.LEFT_KNEE)
+0139:                 )
+0140: 
+0141:                 right_hip = calculate_angle(
+0142:                     point(mp_pose.PoseLandmark.RIGHT_SHOULDER),
+0143:                     point(mp_pose.PoseLandmark.RIGHT_HIP),
+0144:                     point(mp_pose.PoseLandmark.RIGHT_KNEE)
+0145:                 )
+0146: 
+0147:                 landmark_data["left_knee_angle"] = left_knee
+0148:                 landmark_data["right_knee_angle"] = right_knee
+0149: 
+0150:                 landmark_data["left_hip_angle"] = left_hip
+0151:                 landmark_data["right_hip_angle"] = right_hip
+0152: 
+0153:                 landmark_data["knee_angle_asymmetry"] = abs(
+0154:                     left_knee - right_knee
+0155:                 )
+0156: 
+0157:                 results_data.append(landmark_data)
+0158: 
+0159:                 # Draw skeleton
+0160:                 mp_drawing.draw_landmarks(
+0161:                     frame,
+0162:                     results.pose_landmarks,
+0163:                     mp_pose.POSE_CONNECTIONS
+0164:                 )
+0165: 
+0166:                 cv2.putText(
+0167:                     frame,
+0168:                     f"L Knee: {left_knee:.1f}",
+0169:                     (20, 40),
+0170:                     cv2.FONT_HERSHEY_SIMPLEX,
+0171:                     0.7,
+0172:                     (0, 255, 0),
+0173:                     2
+0174:                 )
+0175: 
+0176:                 cv2.putText(
+0177:                     frame,
+0178:                     f"R Knee: {right_knee:.1f}",
+0179:                     (20, 75),
+0180:                     cv2.FONT_HERSHEY_SIMPLEX,
+0181:                     0.7,
+0182:                     (0, 255, 0),
+0183:                     2
+0184:                 )
+0185: 
+0186:             writer.write(frame)
+0187: 
+0188:             if frame_number % 100 == 0:
+0189:                 print(f"Processed {frame_number} frames")
+0190: 
+0191:     cap.release()
+0192:     writer.release()
+0193: 
+0194:     # Export landmark information
+0195:     df = pd.DataFrame(results_data)
+0196: 
+0197:     df.to_csv(csv_path, index=False)
+0198: 
+0199:     print("\n================================")
+0200:     print("VIDEO PROCESSING COMPLETED")
+0201:     print("================================")
+0202: 
+0203:     print("Frames processed:", frame_number)
+0204:     print("Frames with detected pose:", len(df))
+0205:     print("Output video:", output_path)
+0206:     print("Landmark CSV:", csv_path)
+0207: 
+0208: 
+0209: if __name__ == "__main__":
+0210: 
+0211:     parser = argparse.ArgumentParser()
+0212: 
+0213:     parser.add_argument("--input", required=True)
+0214: 
+0215:     args = parser.parse_args()
+0216: 
+0217:     os.makedirs("video-processing/output", exist_ok=True)
+0218:     os.makedirs("video-processing/reports", exist_ok=True)
+0219: 
+0220:     filename = os.path.splitext(
+0221:         os.path.basename(args.input)
+0222:     )[0]
+0223: 
+0224:     output_video = (
+0225:         f"video-processing/output/{filename}_pose.mp4"
+0226:     )
+0227: 
+0228:     output_csv = (
+0229:         f"video-processing/reports/{filename}_landmarks.csv"
+0230:     )
+0231: 
+0232:     process_video(
+0233:         args.input,
+0234:         output_video,
+0235:         output_csv
+0236:     )
+
+
+4. FRONTEND IMPLEMENTATION
+
+--- frontend/src/App.tsx ---
+0001: import { useCallback, useEffect, useMemo, useState } from 'react';
+0002: import {
+0003:   Activity, AlertTriangle, Bell, BrainCircuit,
+0004:   ChevronDown, ChevronRight, CircleHelp, ClipboardList, Database, FileVideo,
+0005:   Gauge, LayoutDashboard, Menu, Search, Settings2, ShieldCheck, ShieldAlert,
+0006:   Users, X, Zap, RefreshCw, Dumbbell, HeartPulse, CalendarDays,
+0007: } from 'lucide-react';
+0008: import { MetricCard } from './components/MetricCard';
+0009: import { RiskDistribution } from './components/RiskDistribution';
+0010: import { WorkloadPreview } from './components/WorkloadPreview';
+0011: import { SectionPage } from './components/SectionPage';
+0012: import { PlayerDirectory } from './components/PlayerDirectory';
+0013: import './App.css';
+0014: 
+0015: export interface DashboardData {
+0016:   total_players: number;
+0017:   high_risk_players: number;
+0018:   moderate_risk_players: number;
+0019:   low_risk_players: number;
+0020:   model_accuracy: number;
+0021:   active_model: string;
+0022: }
+0023: 
+0024: type SectionKey = 'dashboard' | 'players' | 'injury' | 'workload' | 'video' | 'explainability' | 'dataset' | 'settings';
+0025: 
+0026: const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
+0027: 
+0028: const navigation = [
+0029:   { key: 'dashboard' as const, label: 'Overview', icon: LayoutDashboard, group: 'WORKSPACE' },
+0030:   { key: 'players' as const, label: 'Players', icon: Users, group: 'WORKSPACE' },
+0031:   { key: 'injury' as const, label: 'Injury risk', icon: ShieldAlert, group: 'WORKSPACE' },
+0032:   { key: 'workload' as const, label: 'Workload analytics', icon: Dumbbell, group: 'ANALYTICS' },
+0033:   { key: 'video' as const, label: 'Video analysis', icon: FileVideo, group: 'ANALYTICS' },
+0034:   { key: 'explainability' as const, label: 'AI explainability', icon: BrainCircuit, group: 'INTELLIGENCE' },
+0035:   { key: 'dataset' as const, label: 'Dataset', icon: Database, group: 'INTELLIGENCE' },
+0036:   { key: 'settings' as const, label: 'Settings', icon: Settings2, group: 'SYSTEM' },
+0037: ];
+0038: 
+0039: const sectionCopy: Record<Exclude<SectionKey, 'dashboard'>, { eyebrow: string; title: string; description: string; icon: typeof Users; bullets: string[] }> = {
+0040:   players: {
+0041:     eyebrow: 'SQUAD MANAGEMENT', title: 'Player directory',
+0042:     description: 'A central workspace for player profiles, availability and longitudinal monitoring.', icon: Users,
+0043:     bullets: ['Connect a player-level dataset to populate the squad directory.', 'Add profile fields such as position, age group and match exposure.', 'Keep identifiable player information protected and access-controlled.'],
+0044:   },
+0045:   injury: {
+0046:     eyebrow: 'RISK INTELLIGENCE', title: 'Injury risk assessment',
+0047:     description: 'Review risk categories returned by the backend and, later, individual model assessments.', icon: ShieldAlert,
+0048:     bullets: ['The current API provides aggregate demo counts only.', 'Individual risk scores require a trained model and player-level records.', 'Risk thresholds should be selected and validated with domain expertise.'],
+0049:   },
+0050:   workload: {
+0051:     eyebrow: 'PERFORMANCE ANALYTICS', title: 'Workload monitoring',
+0052:     description: 'A future view of training exposure, acute and chronic workload, and recovery signals.', icon: Dumbbell,
+0053:     bullets: ['Import session duration and intensity data.', 'Define workload features and missing-data handling.', 'Validate any workload-to-injury relationship before operational use.'],
+0054:   },
+0055:   video: {
+0056:     eyebrow: 'COMPUTER VISION', title: 'Video analysis studio',
+0057:     description: 'A dedicated workspace for uploading clips and reviewing movement-analysis outputs.', icon: FileVideo,
+0058:     bullets: ['Video upload and storage are not connected yet.', 'Pose estimation and movement features need a separate processing pipeline.', 'Do not interpret this preview as a completed biomechanical assessment.'],
+0059:   },
+0060:   explainability: {
+0061:     eyebrow: 'MODEL TRANSPARENCY', title: 'AI explainability',
+0062:     description: 'Understand which validated input features contribute to a model prediction.', icon: BrainCircuit,
+0063:     bullets: ['SHAP explanations become available after a model is trained.', 'Feature importance must be calculated from the actual fitted model.', 'Explanations describe model behaviour, not medical causation.'],
+0064:   },
+0065:   dataset: {
+0066:     eyebrow: 'DATA OPERATIONS', title: 'Dataset workspace',
+0067:     description: 'Track source datasets, preprocessing steps, data quality and reproducibility.', icon: Database,
+0068:     bullets: ['Dataset ingestion has not been connected to this dashboard yet.', 'Record dataset source, licence, version and collection date.', 'Keep train, validation and test splits separated by player and time where appropriate.'],
+0069:   },
+0070:   settings: {
+0071:     eyebrow: 'PREFERENCES', title: 'Workspace settings',
+0072:     description: 'Configure the local dashboard connection and future project preferences.', icon: Settings2,
+0073:     bullets: ['Backend URL can be configured with VITE_API_BASE_URL.', 'API credentials and secrets should never be committed to source control.', 'Authentication and role-based access are future implementation tasks.'],
+0074:   },
+0075: };
+0076: 
+0077: function App() {
+0078:   const [dashboardData, setDashboardData] = useState<DashboardData | null>(null);
+0079:   const [apiStatus, setApiStatus] = useState<'Connecting' | 'Connected' | 'Disconnected'>('Connecting');
+0080:   const [loading, setLoading] = useState(true);
+0081:   const [errorMessage, setErrorMessage] = useState('');
+0082:   const [activeSection, setActiveSection] = useState<SectionKey>('dashboard');
+0083:   const [searchQuery, setSearchQuery] = useState('');
+0084:   const [sidebarOpen, setSidebarOpen] = useState(false);
+0085:   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+0086: 
+0087:   const fetchDashboard = useCallback(async () => {
+0088:     setLoading(true);
+0089:     setErrorMessage('');
+0090:     try {
+0091:       const response = await fetch(`${API_BASE}/api/dashboard`, { headers: { Accept: 'application/json' } });
+0092:       if (!response.ok) throw new Error(`Dashboard API returned ${response.status}`);
+0093:       const data = (await response.json()) as DashboardData;
+0094:       const required = ['total_players', 'high_risk_players', 'moderate_risk_players', 'low_risk_players', 'model_accuracy', 'active_model'] as const;
+0095:       for (const key of required) {
+0096:         if (!(key in data)) throw new Error(`API response is missing ${key}`);
+0097:       }
+0098:       setDashboardData(data);
+0099:       setApiStatus('Connected');
+0100:       setLastUpdated(new Date());
+0101:     } catch (error) {
+0102:       console.error('Dashboard fetch failed:', error);
+0103:       setApiStatus('Disconnected');
+0104:       setErrorMessage(error instanceof Error ? error.message : 'Unable to reach the dashboard API.');
+0105:     } finally {
+0106:       setLoading(false);
+0107:     }
+0108:   }, []);
+0109: 
+0110:   useEffect(() => { void fetchDashboard(); }, [fetchDashboard]);
+0111: 
+0112:   const total = dashboardData?.total_players ?? 0;
+0113:   const riskTotal = (dashboardData?.high_risk_players ?? 0) + (dashboardData?.moderate_risk_players ?? 0) + (dashboardData?.low_risk_players ?? 0);
+0114:   const dataIsDemo = Boolean(dashboardData && (dashboardData.total_players === 25 && dashboardData.high_risk_players === 4));
+0115: 
+0116:   const metrics = useMemo(() => [
+0117:     { label: 'Players tracked', value: dashboardData?.total_players ?? '—', detail: 'Player records in API', icon: Users, tone: 'blue' as const, trend: 'Dataset dependent' },
+0118:     { label: 'High risk', value: dashboardData?.high_risk_players ?? '—', detail: 'Requires review', icon: ShieldAlert, tone: 'red' as const, trend: 'Backend category' },
+0119:     { label: 'Moderate risk', value: dashboardData?.moderate_risk_players ?? '—', detail: 'Monitor workload', icon: Activity, tone: 'amber' as const, trend: 'Backend category' },
+0120:     { label: 'Low risk', value: dashboardData?.low_risk_players ?? '—', detail: 'Lower predicted risk', icon: ShieldCheck, tone: 'green' as const, trend: 'Backend category' },
+0121:   ], [dashboardData]);
+0122: 
+0123:   const groups = ['WORKSPACE', 'ANALYTICS', 'INTELLIGENCE', 'SYSTEM'];
+0124: 
+0125:   return (
+0126:     <div className="app-shell">
+0127:       <aside className={`sidebar ${sidebarOpen ? 'sidebar-open' : ''}`}>
+0128:         <div className="brand-lockup">
+0129:           <div className="brand-mark"><Activity size={22} strokeWidth={2.6} /></div>
+0130:           <div className="brand-copy"><strong>FOOTBALL<span>AI</span></strong><small>INJURY INTELLIGENCE</small></div>
+0131:           <button className="mobile-close" onClick={() => setSidebarOpen(false)} aria-label="Close navigation"><X size={18} /></button>
+0132:         </div>
+0133:         <div className="workspace-switcher"><div className="workspace-avatar">MIT</div><div><strong>Capstone workspace</strong><span>Research environment</span></div><ChevronDown size={15} /></div>
+0134:         <nav className="main-nav" aria-label="Main navigation">
+0135:           {groups.map((group) => (
+0136:             <div className="nav-group" key={group}>
+0137:               <div className="nav-group-label">{group}</div>
+0138:               {navigation.filter((item) => item.group === group).map((item) => {
+0139:                 const Icon = item.icon;
+0140:                 return <button key={item.key} className={`nav-link ${activeSection === item.key ? 'active' : ''}`} onClick={() => { setActiveSection(item.key); setSidebarOpen(false); }}>
+0141:                   <Icon size={17} strokeWidth={1.9} /><span>{item.label}</span>{item.key === 'injury' && <i className="nav-live-dot" />}
+0142:                 </button>;
+0143:               })}
+0144:             </div>
+0145:           ))}
+0146:         </nav>
+0147:         <div className="sidebar-spacer" />
+0148:         <div className="sidebar-help"><div className="help-icon"><CircleHelp size={17} /></div><div><strong>Research workspace</strong><span>Capstone 2026–27</span></div><ChevronRight size={15} /></div>
+0149:         <div className="sidebar-user"><div className="user-avatar">AK</div><div className="user-meta"><strong>Atharva K.</strong><span>Project researcher</span></div><button aria-label="User settings"><ChevronDown size={16} /></button></div>
+0150:       </aside>
+0151: 
+0152:       {sidebarOpen && <button className="sidebar-backdrop" aria-label="Close navigation overlay" onClick={() => setSidebarOpen(false)} />}
+0153: 
+0154:       <main className="main-area">
+0155:         <header className="topbar">
+0156:           <div className="topbar-left"><button className="mobile-menu" onClick={() => setSidebarOpen(true)} aria-label="Open navigation"><Menu size={20} /></button><div className="breadcrumb">WORKSPACE <ChevronRight size={13} /> <span>{activeSection.toUpperCase()}</span></div></div>
+0157:           <div className="topbar-right"><label className="global-search"><Search size={16} /><input value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search workspace" aria-label="Search workspace" /><kbd>⌘ K</kbd></label><button className="top-icon" aria-label="Notifications"><Bell size={18} /><i /></button><div className="top-avatar">AK</div></div>
+0158:         </header>
+0159: 
+0160:         {activeSection === 'dashboard' ? (
+0161:           <div className="page-content">
+0162:             <section className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> PERFORMANCE INTELLIGENCE</div><h1>Dashboard <em>overview</em></h1><p>Your football injury intelligence workspace at a glance.</p></div><div className="heading-actions"><div className="date-chip"><CalendarDays size={15} /> <span>{new Intl.DateTimeFormat('en', { dateStyle: 'medium' }).format(new Date())}</span></div><button className="button-primary" onClick={() => void fetchDashboard()} disabled={loading}><RefreshCw size={15} className={loading ? 'spin' : ''} />{loading ? 'Refreshing' : 'Refresh data'}</button></div></section>
+0163: 
+0164:             <section className="hero-banner"><div className="hero-grid-pattern" /><div className="hero-copy"><div className="hero-kicker"><Zap size={13} /> AI-POWERED SPORTS RESEARCH</div><h2>Understand risk.<br /><span>Protect performance.</span></h2><p>Bring player availability, workload signals and explainable machine learning into one focused workspace.</p><div className="hero-meta"><span><i className={`status-pulse ${apiStatus === 'Connected' ? 'is-online' : ''}`} /> API {apiStatus}</span><span className="hero-divider" /><span>MIT-WPU · 2026–27</span></div></div><div className="hero-visual" aria-hidden="true"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="orbit orbit-three" /><div className="orbit-core"><Activity size={39} /></div><div className="orbit-node node-one"><HeartPulse size={17} /></div><div className="orbit-node node-two"><Gauge size={17} /></div><div className="orbit-node node-three"><BrainCircuit size={17} /></div><div className="visual-caption">PLAYER<br />INTELLIGENCE</div></div><div className="hero-corner-label">FIELD NOTES / 001</div></section>
+0165: 
+0166:             <section className="section-toolbar"><div><span className="section-overline">SQUAD SNAPSHOT</span><h2>Key indicators</h2></div><div className="live-badge"><span /> LIVE API DATA</div></section>
+0167:             <section className="metrics-grid">{metrics.map((metric, index) => <MetricCard key={metric.label} {...metric} loading={loading} index={index} />)}</section>
+0168: 
+0169:             {errorMessage && <div className="api-error"><AlertTriangle size={17} /><div><strong>Could not load dashboard data</strong><span>{errorMessage}. Check that FastAPI is running at {API_BASE}.</span></div><button onClick={() => void fetchDashboard()}>Retry</button></div>}
+0170: 
+0171:             <section className="analytics-grid"><div className="surface-card risk-card"><div className="card-heading"><div><span className="section-overline">SQUAD HEALTH</span><h3>Injury risk distribution</h3><p>Current category counts returned by your backend.</p></div><button className="subtle-icon" aria-label="Risk distribution information"><CircleHelp size={17} /></button></div><RiskDistribution data={dashboardData} loading={loading} /><div className="card-footnote"><span><i className="footnote-dot" /> {riskTotal} categorised records</span><span>{total > 0 ? `${Math.round((riskTotal / total) * 100)}% of total players` : 'Awaiting API data'}</span></div></div>
+0172:               <div className="surface-card model-card"><div className="card-heading"><div><span className="section-overline">MODEL INTELLIGENCE</span><h3>Model status</h3><p>Information currently supplied by the dashboard API.</p></div><div className="model-icon"><BrainCircuit size={19} /></div></div><div className="model-nameplate"><div className="model-symbol"><BrainCircuit size={21} /></div><div><span>ACTIVE MODEL</span><strong>{dashboardData?.active_model ?? (loading ? 'Loading model…' : 'Not available')}</strong></div><span className={`model-state ${apiStatus === 'Connected' ? 'ready' : 'not-ready'}`}>{apiStatus === 'Connected' ? 'API READY' : 'OFFLINE'}</span></div><div className="accuracy-block"><div><span>Reported accuracy</span><strong>{dashboardData ? `${dashboardData.model_accuracy}%` : '—'}</strong></div><div className="accuracy-track"><span style={{ width: `${Math.max(0, Math.min(100, dashboardData?.model_accuracy ?? 0))}%` }} /></div></div><div className="model-details"><div><span>Serving layer</span><strong>FastAPI</strong></div><div><span>Frontend</span><strong>React + TypeScript</strong></div><div><span>Last response</span><strong>{lastUpdated ? lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '—'}</strong></div></div><div className="integrity-note"><ShieldCheck size={15} /><span>{dataIsDemo ? 'Demo response detected. Accuracy and risk counts are not validated model results.' : 'Treat reported metrics as provisional until model evaluation is documented.'}</span></div></div></section>
+0173: 
+0174:             <section className="lower-grid"><div className="surface-card workload-card"><div className="card-heading"><div><span className="section-overline">TRAINING LOAD</span><h3>Workload analytics</h3><p>Preview of the future player workload module.</p></div><span className="coming-pill">COMING NEXT</span></div><WorkloadPreview /></div><div className="surface-card pipeline-card"><div className="card-heading"><div><span className="section-overline">PROJECT PROGRESS</span><h3>AI pipeline</h3><p>Implementation roadmap.</p></div><ClipboardList size={19} className="heading-muted-icon" /></div><div className="pipeline-list"><div className="pipeline-step complete"><div className="step-marker"><span>01</span></div><div><strong>API foundation</strong><small>FastAPI dashboard endpoint</small></div><span className="step-status">READY</span></div><div className="pipeline-step complete"><div className="step-marker"><span>02</span></div><div><strong>Frontend integration</strong><small>React dashboard connection</small></div><span className="step-status">READY</span></div><div className="pipeline-step current"><div className="step-marker"><span>03</span></div><div><strong>Dataset preparation</strong><small>Source review and preprocessing</small></div><span className="step-status">NEXT</span></div><div className="pipeline-step"><div className="step-marker"><span>04</span></div><div><strong>Model development</strong><small>Training and validation</small></div><span className="step-status pending">PLANNED</span></div><div className="pipeline-step"><div className="step-marker"><span>05</span></div><div><strong>Explainable AI</strong><small>Feature contribution analysis</small></div><span className="step-status pending">PLANNED</span></div></div></div></section>
+0175: 
+0176:             <footer className="app-footer"><span>FOOTBALL AI <b>·</b> INJURY INTELLIGENCE</span><span>Research prototype · Not for clinical or selection decisions</span><span>{lastUpdated ? `Updated ${lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'Waiting for first API response'}</span></footer>
+0177:           </div>
+0178:         ) : activeSection === 'players' ? (
+0179:           <PlayerDirectory
+0180:             searchQuery={searchQuery}
+0181:             onBack={() => setActiveSection('dashboard')}
+0182:           />
+0183:         ) : (
+0184:           <SectionPage section={sectionCopy[activeSection]} searchQuery={searchQuery} onBack={() => setActiveSection('dashboard')} />
+0185:         )}
+0186:       </main>
+0187:     </div>
+0188:   );
+0189: }
+0190: 
+0191: export default App;
+
+--- frontend/src/components/SectionPage.tsx ---
+0001: import { ArrowLeft, ArrowUpRight, LockKeyhole } from 'lucide-react';
+0002: import type { LucideIcon } from 'lucide-react';
+0003: 
+0004: interface SectionConfig { eyebrow: string; title: string; description: string; icon: LucideIcon; bullets: string[] }
+0005: interface Props { section: SectionConfig; searchQuery: string; onBack: () => void }
+0006: 
+0007: export function SectionPage({ section, searchQuery, onBack }: Props) {
+0008:   const Icon = section.icon;
+0009:   return (
+0010:     <div className="page-content section-page">
+0011:       <div className="section-back-row"><button className="back-button" onClick={onBack}><ArrowLeft size={15} /> Back to overview</button><span className="preview-label">MODULE PREVIEW</span></div>
+0012:       <section className="section-hero-card"><div className="section-icon-large"><Icon size={28} /></div><div className="eyebrow"><span className="eyebrow-line" /> {section.eyebrow}</div><h1>{section.title}</h1><p>{section.description}</p><div className="module-status"><span /> MODULE UNDER DEVELOPMENT</div></section>
+0013:       <section className="section-placeholder-grid"><article className="surface-card placeholder-main"><div className="placeholder-topline"><LockKeyhole size={16} /> IMPLEMENTATION CHECKLIST</div><h2>What this module will include</h2><div className="checklist">{section.bullets.map((bullet, index) => <div className="checklist-row" key={bullet}><span>{String(index + 1).padStart(2, '0')}</span><p>{bullet}</p></div>)}</div></article><article className="surface-card placeholder-side"><div className="placeholder-topline">WORKSPACE CONTEXT</div><div className="side-stat"><strong>In progress</strong><span>Development status</span></div><div className="side-stat"><strong>FastAPI</strong><span>Current backend</span></div><div className="side-stat"><strong>Research prototype</strong><span>Project environment</span></div><div className="side-callout">This screen is a navigation-ready module shell. It does not imply that the underlying analysis pipeline is already implemented.</div></article></section>
+0014:       {searchQuery.trim() && <div className="search-feedback">Search entered: “{searchQuery}”. Search indexing will be connected when player and dataset records are available.</div>}
+0015:       <div className="section-next-link">Continue building this module <ArrowUpRight size={15} /></div>
+0016:     </div>
+0017:   );
+0018: }
+
+--- frontend/package.json ---
+0001: {
+0002:   "name": "frontend",
+0003:   "private": true,
+0004:   "version": "0.0.0",
+0005:   "type": "module",
+0006:   "scripts": {
+0007:     "dev": "vite",
+0008:     "build": "tsc -b && vite build",
+0009:     "lint": "oxlint",
+0010:     "preview": "vite preview"
+0011:   },
+0012:   "dependencies": {
+0013:     "@tailwindcss/vite": "^4.3.5",
+0014:     "@tanstack/react-query": "^5.107.1",
+0015:     "lucide-react": "^1.71.0",
+0016:     "react": "^19.3.1",
+0017:     "react-dom": "^19.3.1",
+0018:     "react-router-dom": "^7.18.5",
+0019:     "recharts": "^3.10.1",
+0020:     "tailwindcss": "^4.3.5"
+0021:   },
+0022:   "devDependencies": {
+0023:     "@types/node": "^24.19.2",
+0024:     "@types/react": "^19.3.0",
+0025:     "@types/react-dom": "^19.3.0",
+0026:     "@vitejs/plugin-react": "^6.1.2",
+0027:     "oxlint": "^1.90.0",
+0028:     "typescript": "~7.0.2",
+0029:     "vite": "^8.3.6"
+0030:   }
+0031: }
+
+
+5. VIDEO PROCESSING DEPENDENCIES
+
+--- video-processing/requirements.txt ---
+FILE MISSING
+
+--- backend/requirements.txt ---
+annotated-doc==0.0.5
+annotated-types==0.7.0
+anyio==4.12.1
+click==8.1.8
+exceptiongroup==1.3.1
+fastapi==0.128.8
+h11==0.16.0
+httptools==0.9.0
+idna==3.20
+joblib==1.5.3
+numpy==2.0.2
+pandas==2.3.3
+pydantic==2.13.5
+pydantic_core==2.46.5
+python-dateutil==3.0.0
+python-dotenv==1.2.1
+python-multipart==0.0.20
+pytz==2026.6
+PyYAML==6.0.3
+scikit-learn==1.6.1
+scipy==1.13.1
+six==1.17.0
+SQLAlchemy==2.0.57
+starlette==0.49.3
+threadpoolctl==3.7.0
+typing-inspection==0.4.2
+typing_extensions==4.16.0
+tzdata==2026.6
+uvicorn==0.39.0
+uvloop==0.23.0
+watchfiles==1.1.1
+websockets==15.0.1
+
+
+================================================================================
+DETAILED AUDIT COMPLETED — NO SOURCE FILES MODIFIED
+================================================================================

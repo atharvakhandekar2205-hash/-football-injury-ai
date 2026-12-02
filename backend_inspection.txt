@@ -1,0 +1,46 @@
+========== MAIN.PY ==========
+========== DATABASE ==========
+========== ML TRAINING ==========
+========== PREDICTION SERVICE ==========
+========== DATABASE SCHEMA ==========
+
+TABLE: players
+id INTEGER
+name TEXT
+age INTEGER
+position TEXT
+team TEXT
+minutes_played REAL
+created_at TEXT
+ROWS: 0
+
+TABLE: sqlite_sequence
+name 
+seq 
+ROWS: 0
+
+TABLE: workloads
+id INTEGER
+player_id INTEGER
+training_date TEXT
+duration_minutes REAL
+intensity REAL
+distance_km REAL
+ROWS: 0
+
+TABLE: predictions
+id INTEGER
+player_id INTEGER
+risk_score REAL
+risk_level TEXT
+method TEXT
+created_at TEXT
+ROWS: 0
+
+TABLE: datasets
+id INTEGER
+filename TEXT
+rows INTEGER
+columns_count INTEGER
+uploaded_at TEXT
+ROWS: 0

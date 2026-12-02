@@ -1,0 +1,494 @@
+========== BACKEND IMPORTS AND CONFIG ==========
+from pathlib import Path
+import shutil
+import pandas as pd
+import joblib
+
+from fastapi import FastAPI, HTTPException, UploadFile, File
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+from typing import Optional
+
+from database.connection import (
+    get_connection,
+    initialize_database
+)
+from services.prediction_service import calculate_risk
+from ml.train import train_model, MODEL_PATH
+
+BASE_DIR = Path(__file__).resolve().parent
+UPLOAD_DIR = BASE_DIR / "uploads"
+UPLOAD_DIR.mkdir(exist_ok=True)
+
+app = FastAPI(
+    title="Football Injury AI",
+    description="Football player workload and injury-risk analytics API",
+    version="2.0.0"
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://localhost:5174",
+        "http://127.0.0.1:5173",
+        "http://127.0.0.1:5174"
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"]
+)
+
+@app.on_event("startup")
+def startup():
+    initialize_database()
+
+
+class PlayerInput(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+    age: Optional[int] = Field(default=None, ge=15, le=60)
+    position: Optional[str] = None
+    team: Optional[str] = None
+    minutes_played: float = Field(default=0, ge=0)
+
+
+class WorkloadInput(BaseModel):
+    player_id: int
+    duration_minutes: float = Field(gt=0, le=300)
+    intensity: float = Field(ge=0, le=10)
+    distance_km: float = Field(default=0, ge=0)
+    training_date: Optional[str] = None
+
+
+class PredictionInput(BaseModel):
+    player_id: int
+    previous_injuries: int = Field(default=0, ge=0, le=20)
+
+
+@app.get("/")
+def home():
+    return {
+        "message": "Football Injury AI backend is running",
+        "status": "active",
+        "version": "2.0.0"
+    }
+
+
+@app.get("/api/health")
+def health():
+    return {"status": "healthy", "database": "connected"}
+
+
+@app.get("/api/dashboard")
+def dashboard():
+    with get_connection() as conn:
+        total = conn.execute(
+            "SELECT COUNT(*) FROM players"
+        ).fetchone()[0]
+
+        predictions = conn.execute(
+            "SELECT risk_level, COUNT(*) AS count FROM predictions "
+            "GROUP BY risk_level"
+        ).fetchall()
+
+        counts = {r["risk_level"]: r["count"] for r in predictions}
+
+    model_accuracy = 0.0
+    active_model = "Not trained"
+
+    if MODEL_PATH.exists():
+        saved = joblib.load(MODEL_PATH)
+        model_accuracy = saved["metrics"]["accuracy"]
+        active_model = "Random Forest"
+
+    return {
+        "total_players": total,
+        "high_risk_players": counts.get("High", 0),
+        "moderate_risk_players": counts.get("Moderate", 0),
+        "low_risk_players": counts.get("Low", 0),
+        "model_accuracy": model_accuracy,
+        "active_model": active_model
+    }
+
+
+@app.post("/api/players")
+def create_player(player: PlayerInput):
+    with get_connection() as conn:
+========== BACKEND ENDPOINT STRUCTURE ==========
+
+    return {"message": "Player deleted"}
+
+
+@app.post("/api/workload")
+def add_workload(data: WorkloadInput):
+    with get_connection() as conn:
+        player = conn.execute(
+            "SELECT id FROM players WHERE id=?", (data.player_id,)
+        ).fetchone()
+
+        if not player:
+            raise HTTPException(404, "Player not found")
+
+        cursor = conn.execute(
+            """INSERT INTO workloads
+            (player_id, training_date, duration_minutes, intensity, distance_km)
+            VALUES (?, COALESCE(?, DATE('now')), ?, ?, ?)""",
+            (data.player_id, data.training_date,
+             data.duration_minutes, data.intensity, data.distance_km)
+        )
+
+    return {"message": "Workload recorded", "id": cursor.lastrowid}
+
+
+@app.get("/api/workload/{player_id}")
+def get_workload(player_id: int):
+    with get_connection() as conn:
+        rows = conn.execute(
+            """SELECT * FROM workloads
+            WHERE player_id=? ORDER BY training_date DESC""",
+            (player_id,)
+        ).fetchall()
+
+    return [dict(row) for row in rows]
+
+
+@app.post("/api/injury/predict")
+def predict_injury(data: PredictionInput):
+    with get_connection() as conn:
+        player = conn.execute(
+            "SELECT id, name FROM players WHERE id=?",
+            (data.player_id,)
+        ).fetchone()
+
+        if not player:
+            raise HTTPException(404, "Player not found")
+
+        latest = conn.execute(
+            """SELECT duration_minutes, intensity
+            FROM workloads WHERE player_id=?
+            ORDER BY training_date DESC, id DESC LIMIT 1""",
+            (data.player_id,)
+        ).fetchone()
+
+        if not latest:
+            raise HTTPException(
+                400, "Record player workload before requesting screening"
+            )
+
+        result = calculate_risk(
+            latest["duration_minutes"],
+            latest["intensity"],
+            data.previous_injuries
+        )
+
+        conn.execute(
+            """INSERT INTO predictions
+            (player_id, risk_score, risk_level, method)
+            VALUES (?, ?, ?, ?)""",
+            (data.player_id, result["risk_score"],
+             result["risk_level"], result["method"])
+        )
+
+    return {
+        "player": dict(player),
+        **result
+    }
+
+
+@app.get("/api/injury/predictions")
+def get_predictions():
+    with get_connection() as conn:
+        rows = conn.execute(
+            """SELECT predictions.*, players.name AS player_name
+            FROM predictions JOIN players
+            ON predictions.player_id=players.id
+            ORDER BY predictions.created_at DESC"""
+        ).fetchall()
+
+    return [dict(row) for row in rows]
+
+
+@app.post("/api/datasets/upload")
+async def upload_dataset(file: UploadFile = File(...)):
+    if not file.filename or not file.filename.lower().endswith(".csv"):
+        raise HTTPException(400, "Only CSV files are supported")
+
+    safe_name = Path(file.filename).name
+    destination = UPLOAD_DIR / safe_name
+
+    try:
+        content = await file.read()
+
+        if len(content) > 25 * 1024 * 1024:
+            raise HTTPException(413, "Maximum file size is 25 MB")
+
+        destination.write_bytes(content)
+        df = pd.read_csv(destination)
+
+        if df.empty:
+            destination.unlink(missing_ok=True)
+            raise HTTPException(400, "CSV file is empty")
+
+        with get_connection() as conn:
+            cursor = conn.execute(
+                """INSERT INTO datasets
+                (filename, rows, columns_count)
+                VALUES (?, ?, ?)""",
+                (safe_name, len(df), len(df.columns))
+            )
+
+        return {
+            "dataset_id": cursor.lastrowid,
+            "filename": safe_name,
+            "rows": len(df),
+            "columns": list(df.columns),
+            "message": "Dataset uploaded successfully"
+        }
+
+    except HTTPException:
+        raise
+    except Exception as exc:
+        destination.unlink(missing_ok=True)
+        raise HTTPException(400, f"Invalid CSV: {exc}")
+    finally:
+        await file.close()
+
+
+@app.get("/api/datasets")
+def get_datasets():
+    with get_connection() as conn:
+        rows = conn.execute(
+            "SELECT * FROM datasets ORDER BY id DESC"
+        ).fetchall()
+
+    return [dict(row) for row in rows]
+
+
+@app.post("/api/ml/train")
+def train_injury_model(filename: str, target_column: str):
+    path = UPLOAD_DIR / Path(filename).name
+
+    if not path.exists():
+        raise HTTPException(404, "Dataset not found")
+
+    try:
+        return train_model(path, target_column)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
+    except Exception as exc:
+        raise HTTPException(500, f"Training failed: {exc}")
+
+
+@app.get("/api/ml/status")
+def model_status():
+    if not MODEL_PATH.exists():
+        return {
+            "trained": False,
+            "message": "No trained ML model available"
+        }
+
+    saved = joblib.load(MODEL_PATH)
+
+    return {
+        "trained": True,
+        "model": "Random Forest",
+        "target": saved["target"],
+        "features": saved["features"],
+        "metrics": saved["metrics"]
+    }
+========== FRONTEND APP RENDERING ==========
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  Activity, AlertTriangle, Bell, BrainCircuit,
+  ChevronDown, ChevronRight, CircleHelp, ClipboardList, Database, FileVideo,
+  Gauge, LayoutDashboard, Menu, Search, Settings2, ShieldCheck, ShieldAlert,
+  Users, X, Zap, RefreshCw, Dumbbell, HeartPulse, CalendarDays,
+} from 'lucide-react';
+import { MetricCard } from './components/MetricCard';
+import { RiskDistribution } from './components/RiskDistribution';
+import { WorkloadPreview } from './components/WorkloadPreview';
+import { SectionPage } from './components/SectionPage';
+import { PlayerDirectory } from './components/PlayerDirectory';
+import './App.css';
+
+export interface DashboardData {
+  total_players: number;
+  high_risk_players: number;
+  moderate_risk_players: number;
+  low_risk_players: number;
+  model_accuracy: number;
+  active_model: string;
+}
+
+type SectionKey = 'dashboard' | 'players' | 'injury' | 'workload' | 'video' | 'explainability' | 'dataset' | 'settings';
+
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
+
+const navigation = [
+  { key: 'dashboard' as const, label: 'Overview', icon: LayoutDashboard, group: 'WORKSPACE' },
+  { key: 'players' as const, label: 'Players', icon: Users, group: 'WORKSPACE' },
+  { key: 'injury' as const, label: 'Injury risk', icon: ShieldAlert, group: 'WORKSPACE' },
+  { key: 'workload' as const, label: 'Workload analytics', icon: Dumbbell, group: 'ANALYTICS' },
+  { key: 'video' as const, label: 'Video analysis', icon: FileVideo, group: 'ANALYTICS' },
+  { key: 'explainability' as const, label: 'AI explainability', icon: BrainCircuit, group: 'INTELLIGENCE' },
+  { key: 'dataset' as const, label: 'Dataset', icon: Database, group: 'INTELLIGENCE' },
+  { key: 'settings' as const, label: 'Settings', icon: Settings2, group: 'SYSTEM' },
+];
+
+const sectionCopy: Record<Exclude<SectionKey, 'dashboard'>, { eyebrow: string; title: string; description: string; icon: typeof Users; bullets: string[] }> = {
+  players: {
+    eyebrow: 'SQUAD MANAGEMENT', title: 'Player directory',
+    description: 'A central workspace for player profiles, availability and longitudinal monitoring.', icon: Users,
+    bullets: ['Connect a player-level dataset to populate the squad directory.', 'Add profile fields such as position, age group and match exposure.', 'Keep identifiable player information protected and access-controlled.'],
+  },
+  injury: {
+    eyebrow: 'RISK INTELLIGENCE', title: 'Injury risk assessment',
+    description: 'Review risk categories returned by the backend and, later, individual model assessments.', icon: ShieldAlert,
+    bullets: ['The current API provides aggregate demo counts only.', 'Individual risk scores require a trained model and player-level records.', 'Risk thresholds should be selected and validated with domain expertise.'],
+  },
+  workload: {
+    eyebrow: 'PERFORMANCE ANALYTICS', title: 'Workload monitoring',
+    description: 'A future view of training exposure, acute and chronic workload, and recovery signals.', icon: Dumbbell,
+    bullets: ['Import session duration and intensity data.', 'Define workload features and missing-data handling.', 'Validate any workload-to-injury relationship before operational use.'],
+  },
+  video: {
+    eyebrow: 'COMPUTER VISION', title: 'Video analysis studio',
+    description: 'A dedicated workspace for uploading clips and reviewing movement-analysis outputs.', icon: FileVideo,
+    bullets: ['Video upload and storage are not connected yet.', 'Pose estimation and movement features need a separate processing pipeline.', 'Do not interpret this preview as a completed biomechanical assessment.'],
+  },
+  explainability: {
+    eyebrow: 'MODEL TRANSPARENCY', title: 'AI explainability',
+    description: 'Understand which validated input features contribute to a model prediction.', icon: BrainCircuit,
+    bullets: ['SHAP explanations become available after a model is trained.', 'Feature importance must be calculated from the actual fitted model.', 'Explanations describe model behaviour, not medical causation.'],
+  },
+  dataset: {
+    eyebrow: 'DATA OPERATIONS', title: 'Dataset workspace',
+    description: 'Track source datasets, preprocessing steps, data quality and reproducibility.', icon: Database,
+    bullets: ['Dataset ingestion has not been connected to this dashboard yet.', 'Record dataset source, licence, version and collection date.', 'Keep train, validation and test splits separated by player and time where appropriate.'],
+  },
+  settings: {
+    eyebrow: 'PREFERENCES', title: 'Workspace settings',
+    description: 'Configure the local dashboard connection and future project preferences.', icon: Settings2,
+    bullets: ['Backend URL can be configured with VITE_API_BASE_URL.', 'API credentials and secrets should never be committed to source control.', 'Authentication and role-based access are future implementation tasks.'],
+  },
+};
+
+function App() {
+  const [dashboardData, setDashboardData] = useState<DashboardData | null>(null);
+  const [apiStatus, setApiStatus] = useState<'Connecting' | 'Connected' | 'Disconnected'>('Connecting');
+  const [loading, setLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState('');
+  const [activeSection, setActiveSection] = useState<SectionKey>('dashboard');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+
+  const fetchDashboard = useCallback(async () => {
+    setLoading(true);
+    setErrorMessage('');
+    try {
+      const response = await fetch(`${API_BASE}/api/dashboard`, { headers: { Accept: 'application/json' } });
+      if (!response.ok) throw new Error(`Dashboard API returned ${response.status}`);
+      const data = (await response.json()) as DashboardData;
+      const required = ['total_players', 'high_risk_players', 'moderate_risk_players', 'low_risk_players', 'model_accuracy', 'active_model'] as const;
+      for (const key of required) {
+        if (!(key in data)) throw new Error(`API response is missing ${key}`);
+      }
+      setDashboardData(data);
+      setApiStatus('Connected');
+      setLastUpdated(new Date());
+    } catch (error) {
+      console.error('Dashboard fetch failed:', error);
+      setApiStatus('Disconnected');
+      setErrorMessage(error instanceof Error ? error.message : 'Unable to reach the dashboard API.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { void fetchDashboard(); }, [fetchDashboard]);
+
+  const total = dashboardData?.total_players ?? 0;
+  const riskTotal = (dashboardData?.high_risk_players ?? 0) + (dashboardData?.moderate_risk_players ?? 0) + (dashboardData?.low_risk_players ?? 0);
+  const dataIsDemo = Boolean(dashboardData && (dashboardData.total_players === 25 && dashboardData.high_risk_players === 4));
+
+      </aside>
+
+      {sidebarOpen && <button className="sidebar-backdrop" aria-label="Close navigation overlay" onClick={() => setSidebarOpen(false)} />}
+
+      <main className="main-area">
+        <header className="topbar">
+          <div className="topbar-left"><button className="mobile-menu" onClick={() => setSidebarOpen(true)} aria-label="Open navigation"><Menu size={20} /></button><div className="breadcrumb">WORKSPACE <ChevronRight size={13} /> <span>{activeSection.toUpperCase()}</span></div></div>
+          <div className="topbar-right"><label className="global-search"><Search size={16} /><input value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search workspace" aria-label="Search workspace" /><kbd>⌘ K</kbd></label><button className="top-icon" aria-label="Notifications"><Bell size={18} /><i /></button><div className="top-avatar">AK</div></div>
+        </header>
+
+        {activeSection === 'dashboard' ? (
+          <div className="page-content">
+            <section className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> PERFORMANCE INTELLIGENCE</div><h1>Dashboard <em>overview</em></h1><p>Your football injury intelligence workspace at a glance.</p></div><div className="heading-actions"><div className="date-chip"><CalendarDays size={15} /> <span>{new Intl.DateTimeFormat('en', { dateStyle: 'medium' }).format(new Date())}</span></div><button className="button-primary" onClick={() => void fetchDashboard()} disabled={loading}><RefreshCw size={15} className={loading ? 'spin' : ''} />{loading ? 'Refreshing' : 'Refresh data'}</button></div></section>
+
+            <section className="hero-banner"><div className="hero-grid-pattern" /><div className="hero-copy"><div className="hero-kicker"><Zap size={13} /> AI-POWERED SPORTS RESEARCH</div><h2>Understand risk.<br /><span>Protect performance.</span></h2><p>Bring player availability, workload signals and explainable machine learning into one focused workspace.</p><div className="hero-meta"><span><i className={`status-pulse ${apiStatus === 'Connected' ? 'is-online' : ''}`} /> API {apiStatus}</span><span className="hero-divider" /><span>MIT-WPU · 2026–27</span></div></div><div className="hero-visual" aria-hidden="true"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="orbit orbit-three" /><div className="orbit-core"><Activity size={39} /></div><div className="orbit-node node-one"><HeartPulse size={17} /></div><div className="orbit-node node-two"><Gauge size={17} /></div><div className="orbit-node node-three"><BrainCircuit size={17} /></div><div className="visual-caption">PLAYER<br />INTELLIGENCE</div></div><div className="hero-corner-label">FIELD NOTES / 001</div></section>
+
+            <section className="section-toolbar"><div><span className="section-overline">SQUAD SNAPSHOT</span><h2>Key indicators</h2></div><div className="live-badge"><span /> LIVE API DATA</div></section>
+            <section className="metrics-grid">{metrics.map((metric, index) => <MetricCard key={metric.label} {...metric} loading={loading} index={index} />)}</section>
+
+            {errorMessage && <div className="api-error"><AlertTriangle size={17} /><div><strong>Could not load dashboard data</strong><span>{errorMessage}. Check that FastAPI is running at {API_BASE}.</span></div><button onClick={() => void fetchDashboard()}>Retry</button></div>}
+
+            <section className="analytics-grid"><div className="surface-card risk-card"><div className="card-heading"><div><span className="section-overline">SQUAD HEALTH</span><h3>Injury risk distribution</h3><p>Current category counts returned by your backend.</p></div><button className="subtle-icon" aria-label="Risk distribution information"><CircleHelp size={17} /></button></div><RiskDistribution data={dashboardData} loading={loading} /><div className="card-footnote"><span><i className="footnote-dot" /> {riskTotal} categorised records</span><span>{total > 0 ? `${Math.round((riskTotal / total) * 100)}% of total players` : 'Awaiting API data'}</span></div></div>
+              <div className="surface-card model-card"><div className="card-heading"><div><span className="section-overline">MODEL INTELLIGENCE</span><h3>Model status</h3><p>Information currently supplied by the dashboard API.</p></div><div className="model-icon"><BrainCircuit size={19} /></div></div><div className="model-nameplate"><div className="model-symbol"><BrainCircuit size={21} /></div><div><span>ACTIVE MODEL</span><strong>{dashboardData?.active_model ?? (loading ? 'Loading model…' : 'Not available')}</strong></div><span className={`model-state ${apiStatus === 'Connected' ? 'ready' : 'not-ready'}`}>{apiStatus === 'Connected' ? 'API READY' : 'OFFLINE'}</span></div><div className="accuracy-block"><div><span>Reported accuracy</span><strong>{dashboardData ? `${dashboardData.model_accuracy}%` : '—'}</strong></div><div className="accuracy-track"><span style={{ width: `${Math.max(0, Math.min(100, dashboardData?.model_accuracy ?? 0))}%` }} /></div></div><div className="model-details"><div><span>Serving layer</span><strong>FastAPI</strong></div><div><span>Frontend</span><strong>React + TypeScript</strong></div><div><span>Last response</span><strong>{lastUpdated ? lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '—'}</strong></div></div><div className="integrity-note"><ShieldCheck size={15} /><span>{dataIsDemo ? 'Demo response detected. Accuracy and risk counts are not validated model results.' : 'Treat reported metrics as provisional until model evaluation is documented.'}</span></div></div></section>
+
+            <section className="lower-grid"><div className="surface-card workload-card"><div className="card-heading"><div><span className="section-overline">TRAINING LOAD</span><h3>Workload analytics</h3><p>Preview of the future player workload module.</p></div><span className="coming-pill">COMING NEXT</span></div><WorkloadPreview /></div><div className="surface-card pipeline-card"><div className="card-heading"><div><span className="section-overline">PROJECT PROGRESS</span><h3>AI pipeline</h3><p>Implementation roadmap.</p></div><ClipboardList size={19} className="heading-muted-icon" /></div><div className="pipeline-list"><div className="pipeline-step complete"><div className="step-marker"><span>01</span></div><div><strong>API foundation</strong><small>FastAPI dashboard endpoint</small></div><span className="step-status">READY</span></div><div className="pipeline-step complete"><div className="step-marker"><span>02</span></div><div><strong>Frontend integration</strong><small>React dashboard connection</small></div><span className="step-status">READY</span></div><div className="pipeline-step current"><div className="step-marker"><span>03</span></div><div><strong>Dataset preparation</strong><small>Source review and preprocessing</small></div><span className="step-status">NEXT</span></div><div className="pipeline-step"><div className="step-marker"><span>04</span></div><div><strong>Model development</strong><small>Training and validation</small></div><span className="step-status pending">PLANNED</span></div><div className="pipeline-step"><div className="step-marker"><span>05</span></div><div><strong>Explainable AI</strong><small>Feature contribution analysis</small></div><span className="step-status pending">PLANNED</span></div></div></div></section>
+
+            <footer className="app-footer"><span>FOOTBALL AI <b>·</b> INJURY INTELLIGENCE</span><span>Research prototype · Not for clinical or selection decisions</span><span>{lastUpdated ? `Updated ${lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'Waiting for first API response'}</span></footer>
+          </div>
+        ) : activeSection === 'players' ? (
+          <PlayerDirectory
+            searchQuery={searchQuery}
+            onBack={() => setActiveSection('dashboard')}
+          />
+        ) : (
+          <SectionPage section={sectionCopy[activeSection]} searchQuery={searchQuery} onBack={() => setActiveSection('dashboard')} />
+        )}
+      </main>
+    </div>
+  );
+}
+
+export default App;
+========== VIDEO REPORT SAMPLE ==========
+
+--- video_metadata.csv ---
+                       filename  width  height   fps  frames  duration_seconds orientation
+            10783-226624891.mp4   1920    1080 25.00     438             17.52   Landscape
+   12927754_1920_1080_60fps.mp4   1920    1080 59.94     430              7.17   Landscape
+15436958-hd_1906_1080_30fps.mp4   1906    1080 30.00     422             14.07   Landscape
+
+Missing values: 0
+
+--- pose_quality_report.csv ---
+                          video  sampled_frames  detected_frames  pose_detection_percent  lower_body_visible_percent  hip_visibility  knee_visibility  ankle_visibility
+ 7187051-hd_1920_1080_24fps.mp4              17               17                  100.00                      100.00           0.999            0.841             0.834
+ 7187057-hd_1920_1080_24fps.mp4              15               14                   93.33                       93.33           0.998            0.863             0.852
+15436958-hd_1906_1080_30fps.mp4              29               24                   82.76                       82.76           0.989            0.816             0.783
+
+Missing values: 0
+
+--- biomechanics/biomechanical_features.csv ---
+                         video  frame  timestamp  pose_detected  left_knee_visibility  right_knee_visibility  left_ankle_visibility  right_ankle_visibility  left_hip_visibility  right_hip_visibility  left_knee_angle  right_knee_angle  left_hip_angle  right_hip_angle  left_knee_angular_velocity  left_knee_angular_acceleration  right_knee_angular_velocity  right_knee_angular_acceleration  left_hip_angular_velocity  left_hip_angular_acceleration  right_hip_angular_velocity  right_hip_angular_acceleration
+7187051-hd_1920_1080_24fps.mp4      1   0.000000           True              0.968167               0.595611               0.987015                0.907156             0.999871              0.999718       160.907548        175.256229      168.069789       177.343285                         NaN                             NaN                          NaN                              NaN                        NaN                            NaN                         NaN                             NaN
+7187051-hd_1920_1080_24fps.mp4      2   0.041667           True              0.969507               0.607767               0.987699                0.909300             0.999878              0.999731       161.180215        175.317402      167.645932       177.203193                    6.543998                             NaN                     1.468137                              NaN                 -10.172575                            NaN                   -3.362209                             NaN
+7187051-hd_1920_1080_24fps.mp4      3   0.083333           True              0.971304               0.620721               0.988537                0.912010             0.999886              0.999747       158.719267        174.069242      164.636659       178.936740                  -59.062743                    -1574.561768                   -29.955834                      -754.175293                 -72.222529                   -1489.198889                   41.605126                     1079.216038
+
+Missing values: 1412
+
+--- biomechanics/angle_quality_audit.csv ---
+                         video  frame  timestamp  pose_detected  left_knee_visibility  right_knee_visibility  left_ankle_visibility  right_ankle_visibility  left_hip_visibility  right_hip_visibility  left_knee_angle  right_knee_angle  left_hip_angle  right_hip_angle  left_knee_angular_velocity  left_knee_angular_acceleration  right_knee_angular_velocity  right_knee_angular_acceleration  left_hip_angular_velocity  left_hip_angular_acceleration  right_hip_angular_velocity  right_hip_angular_acceleration
+7187051-hd_1920_1080_24fps.mp4     22   0.875000           True              0.979966               0.836909               0.971949                0.900844             0.999940              0.999864       175.813855        161.259479      175.795922        19.663081                  -86.509631                    -3190.660314                   -28.684708                      1256.173113                  99.769344                    -562.802321                 -222.937767                     9055.269416
+7187051-hd_1920_1080_24fps.mp4     23   0.916667           True              0.981838               0.805782               0.969774                0.886271             0.999945              0.999851       158.200364        166.113415      176.061401        17.257024                 -422.723794                    -8069.139895                   116.494453                      3484.299850                   6.371491                   -2241.548455                  -57.745358                     3964.617818
+7187051-hd_1920_1080_24fps.mp4     24   0.958333           True              0.983207               0.816020               0.971372                0.895149             0.999951              0.999864       149.038966        155.623711      126.793583        16.656865                 -219.873547                     4868.405909                  -251.752890                     -8837.936216               -1182.427618                  -28531.178626                  -14.403827                     1040.196739
+
+Missing values: 0
+========== EXISTING PREVIEW VIDEOS ==========
+7187051-hd_1920_1080_24fps_pose.mp4
+15436959-hd_1906_1080_30fps_pose.mp4
+15436958-hd_1906_1080_30fps_pose.mp4
+7187057-hd_1920_1080_24fps_pose.mp4

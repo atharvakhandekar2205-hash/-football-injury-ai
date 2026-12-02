@@ -1,0 +1,19 @@
+dataset,records,columns,player_column,date_column,matched_gps_players,date_start,date_end
+datasets_80GB/soccermon/extracted/subjective/illness/illness.csv,15,3,player_name,timestamp,1,2020-08-11 00:00:00,2021-12-09 00:00:00
+datasets_80GB/soccermon/extracted/subjective/wellness/stress.csv,731,51,,Date,0,2020-01-01 00:00:00,2021-12-31 00:00:00
+datasets_80GB/soccermon/extracted/subjective/wellness/fatigue.csv,731,51,,,0,None,None
+datasets_80GB/soccermon/extracted/subjective/wellness/soreness.csv,731,51,,,0,None,None
+datasets_80GB/soccermon/extracted/subjective/wellness/mood.csv,731,51,,,0,None,None
+datasets_80GB/soccermon/extracted/subjective/wellness/sleep_quality.csv,731,51,,,0,None,None
+datasets_80GB/soccermon/extracted/subjective/wellness/sleep_duration.csv,731,51,,,0,None,None
+datasets_80GB/soccermon/extracted/subjective/wellness/readiness.csv,731,51,,,0,None,None
+datasets_80GB/soccermon/extracted/subjective/injury/injury.csv,162,3,player_name,timestamp,3,2020-01-14 00:00:00,2021-11-03 00:00:00
+datasets_80GB/soccermon/extracted/subjective/training-load/strain.csv,731,51,,Date,0,2020-01-01 00:00:00,2021-12-31 00:00:00
+datasets_80GB/soccermon/extracted/subjective/training-load/weekly_load.csv,731,51,,Date,0,2020-01-01 00:00:00,2021-12-31 00:00:00
+datasets_80GB/soccermon/extracted/subjective/training-load/monotony.csv,731,51,,Date,0,2020-01-01 00:00:00,2021-12-31 00:00:00
+datasets_80GB/soccermon/extracted/subjective/training-load/ctl28.csv,731,51,,Date,0,2020-01-01 00:00:00,2021-12-31 00:00:00
+datasets_80GB/soccermon/extracted/subjective/training-load/acwr.csv,731,51,,Date,0,2020-01-01 00:00:00,2021-12-31 00:00:00
+datasets_80GB/soccermon/extracted/subjective/training-load/daily_load.csv,731,51,,Date,0,2020-01-01 00:00:00,2021-12-31 00:00:00
+datasets_80GB/soccermon/extracted/subjective/training-load/atl.csv,731,51,,Date,0,2020-01-01 00:00:00,2021-12-31 00:00:00
+datasets_80GB/soccermon/extracted/subjective/training-load/ctl42.csv,731,51,,Date,0,2020-01-01 00:00:00,2021-12-31 00:00:00
+datasets_80GB/soccermon/extracted/subjective/game-performance/game-performance.csv,248,5,player_name,timestamp,9,2020-06-20 00:00:00,2021-11-17 00:00:00

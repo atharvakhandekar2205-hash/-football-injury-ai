@@ -1,0 +1,38 @@
+{
+    "experiment": "Multimodal late fusion",
+    "task": "Next-day workload forecasting",
+    "fusion_inputs": [
+        "prediction_LSTM",
+        "prediction_Transformer",
+        "prediction_XGBoost"
+    ],
+    "target": "actual_XGBoost",
+    "observations": 123,
+    "train_observations": 89,
+    "validation_observations": 11,
+    "fusion_holdout_observations": 23,
+    "best_validation_loss": 0.46183013916015625,
+    "device": "mps",
+    "results": {
+        "Fusion": {
+            "MAE": 3226.160888671875,
+            "RMSE": 5004.387275181648,
+            "R2": -0.4540306329727173
+        },
+        "LSTM": {
+            "MAE": 2865.619722195652,
+            "RMSE": 4075.898211854897,
+            "R2": 0.03546417197225482
+        },
+        "Transformer": {
+            "MAE": 3010.854081230435,
+            "RMSE": 3679.9955027803603,
+            "R2": 0.21373982144413806
+        },
+        "XGBoost": {
+            "MAE": 2909.3573245173916,
+            "RMSE": 3715.944997942098,
+            "R2": 0.19830299898081927
+        }
+    }
+}

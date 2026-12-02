@@ -1,0 +1,49 @@
+{
+    "task": "Next-day workload regression",
+    "selected_model": "Ridge Regression",
+    "features": [
+        "total_distance_m",
+        "high_speed_distance_m",
+        "sprint_distance_m",
+        "player_load",
+        "mean_heart_rate",
+        "mean_acceleration",
+        "mean_gyro",
+        "sessions",
+        "observations",
+        "gps_dropouts",
+        "suspicious_acceleration",
+        "recording_days_7d",
+        "recording_days_28d",
+        "total_distance_m_acute_7d",
+        "total_distance_m_chronic_28d",
+        "total_distance_m_ACWR",
+        "high_speed_distance_m_acute_7d",
+        "high_speed_distance_m_chronic_28d",
+        "high_speed_distance_m_ACWR",
+        "sprint_distance_m_acute_7d",
+        "sprint_distance_m_chronic_28d",
+        "sprint_distance_m_ACWR",
+        "player_load_acute_7d",
+        "player_load_chronic_28d",
+        "player_load_ACWR"
+    ],
+    "training_samples": 792,
+    "validation_samples": 170,
+    "test_samples": 123,
+    "gps_dropout_threshold_percent": 50,
+    "test_metrics": {
+        "model": "Ridge Regression",
+        "test_samples": 123,
+        "MAE": 2377.10213345372,
+        "RMSE": 3008.0348035846814,
+        "R2": 0.16938326229255252
+    },
+    "baseline_test_metrics": {
+        "Model": "Dummy Baseline",
+        "MAE": 2375.4765143044724,
+        "RMSE": 3479.490649802595,
+        "R2": -0.11138955835711672
+    },
+    "not_an_injury_prediction_model": true
+}

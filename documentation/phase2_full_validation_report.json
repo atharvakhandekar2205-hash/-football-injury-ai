@@ -1,0 +1,27 @@
+{
+    "raw_files_discovered": 1837,
+    "successful_files": 1837,
+    "failed_files": 0,
+    "players": 20,
+    "daily_records": 1837,
+    "session_records": 1837,
+    "movement_observations": 101080694,
+    "injury_records": 162,
+    "matched_injury_records": 10,
+    "unmatched_injury_records": 152,
+    "exact_injury_dates": 0,
+    "positive_future_injury_labels": 0,
+    "gps_dropouts": 2313288,
+    "suspicious_acceleration": 13260652,
+    "acwr_valid_records": {
+        "total_distance_m": 1527,
+        "high_speed_distance_m": 1526,
+        "sprint_distance_m": 1339,
+        "player_load": 1527
+    },
+    "date_range": {
+        "start": "2020-06-01 00:00:00",
+        "end": "2020-12-13 00:00:00"
+    },
+    "errors": []
+}

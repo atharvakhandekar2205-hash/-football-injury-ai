@@ -1,0 +1,27 @@
+{
+    "injury_records": 162,
+    "unique_injured_players": 15,
+    "gps_files": 1837,
+    "gps_players": 20,
+    "gps_date_range": {
+        "start": "2020-06-01",
+        "end": "2020-12-13"
+    },
+    "injury_date_range": {
+        "start": "2020-01-14 00:00:00",
+        "end": "2021-11-03 00:00:00"
+    },
+    "matched_injury_records": 10,
+    "unmatched_injury_records": 152,
+    "exact_date_matches": 0,
+    "injuries_with_previous_7_day_gps": 0,
+    "injuries_with_previous_14_day_gps": 0,
+    "injuries_with_previous_28_day_gps": 0,
+    "injury_team_distribution": {
+        "TeamA": 151,
+        "TeamB": 11
+    },
+    "gps_team_distribution": {
+        "TeamB": 1837
+    }
+}

@@ -1,0 +1,60 @@
+{
+    "phase": 1,
+    "task": "Next-day workload forecasting",
+    "aligned_test_observations": 23,
+    "target_max_discrepancy": 0.001176399999167188,
+    "fair_model_comparison": [
+        {
+            "MAE": 3019.170406002215,
+            "RMSE": 3678.771617935187,
+            "R2": 0.21426271985404188,
+            "Model": "Ridge Fusion"
+        },
+        {
+            "MAE": 2865.619722195652,
+            "RMSE": 4075.898211854897,
+            "R2": 0.03546417197225482,
+            "Model": "LSTM"
+        },
+        {
+            "MAE": 3010.854081230435,
+            "RMSE": 3679.9955027803603,
+            "R2": 0.21373982144413806,
+            "Model": "Transformer"
+        },
+        {
+            "MAE": 2909.3573245173916,
+            "RMSE": 3715.944997942098,
+            "R2": 0.19830299898081927,
+            "Model": "XGBoost"
+        }
+    ],
+    "modality_ablation": [
+        {
+            "MAE": 2362.9925862624746,
+            "RMSE": 2869.1689571282172,
+            "R2": 0.24430384701863772,
+            "Model": "GPS only",
+            "Features": 22,
+            "Test observations": 123
+        },
+        {
+            "MAE": 2397.066431854446,
+            "RMSE": 2919.565096756066,
+            "R2": 0.21752352265824892,
+            "Model": "GPS + IMU",
+            "Features": 24,
+            "Test observations": 123
+        },
+        {
+            "MAE": 2307.2174558911333,
+            "RMSE": 2846.632999620544,
+            "R2": 0.25612849314413555,
+            "Model": "GPS + IMU + Heart Rate",
+            "Features": 25,
+            "Test observations": 123
+        }
+    ],
+    "wellness_available": false,
+    "injury_prediction_completed": false
+}

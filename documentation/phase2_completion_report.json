@@ -1,0 +1,31 @@
+{
+    "project": "FOOTBALLAI",
+    "phase": "Phase 2 - Workload Engineering and Injury Integration",
+    "source_files": [
+        "/Users/atharvakhandekar/football-injury-ai/datasets_80GB/gps_tracking/derived_features/teamB_movement_features.parquet"
+    ],
+    "source_observations": 51853,
+    "players": 1,
+    "daily_records": 1,
+    "date_start": "2020-07-22 00:00:00",
+    "date_end": "2020-07-22 00:00:00",
+    "gps_dropout_records": 8183,
+    "suspicious_acceleration_records": 8416,
+    "injury_validation": {
+        "records": 162,
+        "unique_players": 15,
+        "matched_players": 0
+    },
+    "acwr_valid_records": {
+        "total_distance_m": 0,
+        "high_speed_distance_m": 0,
+        "sprint_distance_m": 0,
+        "player_load": 0
+    },
+    "outputs": [
+        "/Users/atharvakhandekar/football-injury-ai/datasets_80GB/phase2_outputs/daily_workload_features.parquet",
+        "/Users/atharvakhandekar/football-injury-ai/datasets_80GB/phase2_outputs/player_workload_summary.csv",
+        "/Users/atharvakhandekar/football-injury-ai/datasets_80GB/phase2_outputs/session_level_features.parquet",
+        "/Users/atharvakhandekar/football-injury-ai/datasets_80GB/phase2_outputs/footballai_ml_ready_dataset.parquet"
+    ]
+}

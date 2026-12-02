@@ -1,0 +1,290 @@
+===========================================================================
+FOOTBALLAI — PROJECT COMPLETION AUDIT
+===========================================================================
+Repository: /Users/atharvakhandekar/football-injury-ai
+
+1. GIT STATUS
+?? .DS_Store
+?? PROJECT_COMPLETE_AUDIT.txt
+?? audit_training_load.py
+?? backend/
+?? backend_inspection.txt
+?? backups/
+?? datasets_80GB/
+?? documentation/
+?? frontend/
+?? injury_dataset_investigation.py
+?? injury_validation.py
+?? inspect_injury_labels.py
+?? inspect_injury_sources.py
+?? inspect_ml_features.py
+?? investigate_acwr_mismatches.py
+?? investigate_feature_redundancy.py
+?? ml/
+?? models/
+?? multimodal_dataset_investigation.py
+?? phase2_investigation.py
+?? phase2_readiness_audit.py
+?? verify_training_load_formulas.py
+?? verify_wide_modalities.py
+?? video-processing/
+
+
+2. PROJECT DIRECTORIES
+EXISTS  models
+EXISTS  models/explainability
+EXISTS  models/fusion
+EXISTS  models/lstm
+EXISTS  models/transformer
+EXISTS  backend
+EXISTS  frontend
+EXISTS  frontend/src
+EXISTS  video-processing
+EXISTS  datasets_80GB
+EXISTS  documentation
+
+3. MODEL CHECKPOINTS
+models/fusion/results/target_scaler.joblib
+models/fusion/results/best_fusion_model.pth
+models/fusion/results/fusion_model.pth
+models/fusion/results/feature_scaler.joblib
+models/fusion/results/ridge/ridge_fusion_model.joblib
+models/fusion/results/phase1_final/gps_plus_imu/model.joblib
+models/fusion/results/phase1_final/gps_plus_imu_plus_heart_rate/model.joblib
+models/fusion/results/phase1_final/gps_only/model.joblib
+models/xgboost/xgboost_model.joblib
+models/results/transformer/target_scaler.joblib
+models/results/transformer/transformer_model.pth
+models/results/transformer/feature_scaler.joblib
+models/results/transformer/imputer.joblib
+models/results/transformer/best_transformer_model.pth
+models/results/lstm/lstm_model.pth
+models/results/lstm/target_scaler.joblib
+models/results/lstm/feature_scaler.joblib
+models/results/lstm/best_lstm_model.pth
+models/results/lstm/imputer.joblib
+
+4. SHAP OUTPUTS
+models/explainability/fusion_feature_importance.csv
+models/explainability/lstm_shap_values.csv
+models/explainability/lstm_aggregated_feature_importance.csv
+models/explainability/transformer_shap_values.csv
+models/explainability/fusion_shap_importance.png
+models/explainability/xgboost_feature_importance.csv
+models/explainability/transformer_shap_importance.png
+models/explainability/lstm_feature_importance.csv
+models/explainability/fusion_shap_values.csv
+models/explainability/xgboost_shap_importance.png
+models/explainability/xgboost_shap_values.csv
+models/explainability/lstm_shap_importance.png
+models/explainability/transformer_feature_importance.csv
+models/explainability/transformer_aggregated_feature_importance.csv
+models/explainability/shap_run_summary.json
+
+5. BACKEND FILES
+backend/main_backup.py
+backend/requirements_backup.txt
+backend/requirements.txt
+backend/main.py
+backend/database/__init__.py
+backend/database/connection.py
+backend/ml/__init__.py
+backend/ml/train.py
+backend/services/__init__.py
+backend/services/prediction_service.py
+
+6. FRONTEND FILES
+frontend/src/App.tsx
+frontend/src/main.tsx
+frontend/src/App.css
+frontend/src/index.css
+frontend/src/components/PlayerDirectory.css
+frontend/src/components/MetricCard.tsx
+frontend/src/components/SectionPage.tsx
+frontend/src/components/RiskDistribution.tsx
+frontend/src/components/PlayerDirectory.tsx
+frontend/src/components/WorkloadPreview.tsx
+
+7. VIDEO PROCESSING FILES
+video-processing/analyze_pose_quality.py
+video-processing/generate_pose_previews.py
+video-processing/src/pose_analysis.py
+
+8. INJURY / WELLNESS DATA CANDIDATES
+datasets_80GB/FINAL_MODEL_PREPARATION/injury_gps_alignment.csv
+datasets_80GB/gps_tracking/player_completeness_summary.csv
+datasets_80GB/gps_tracking/player_date_matrix.csv
+datasets_80GB/gps_tracking/player_missing_dates.csv
+datasets_80GB/gps_tracking/player_monthly_sessions.csv
+datasets_80GB/gps_tracking/player_quality_report.csv
+datasets_80GB/gps_tracking/player_recording_calendar.csv
+datasets_80GB/gps_tracking/top_player_session_report.csv
+datasets_80GB/phase2_outputs/injury_label_validation.csv
+datasets_80GB/phase2_outputs/injury_validation_report.csv
+datasets_80GB/phase2_outputs/player_workload_summary.csv
+datasets_80GB/phase5_injury_alignment/injury_gps_date_alignment.csv
+datasets_80GB/phase5_injury_alignment/matched_injury_records.csv
+datasets_80GB/phase5_injury_alignment/player_injury_alignment_summary.csv
+datasets_80GB/soccermon/extracted/subjective/injury/injury.csv
+datasets_80GB/soccermon/extracted/subjective/wellness/sleep_duration.csv
+datasets_80GB/soccermon/extracted/subjective/wellness/sleep_quality.csv
+
+9. API / VIDEO / ATTENTION REFERENCES
+backend/database/connection.py:4: DB_PATH = Path(__file__).resolve().parent.parent / "football_injury.db"
+backend/database/connection.py:35: CREATE TABLE IF NOT EXISTS predictions (
+backend/database/connection.py:38: risk_score REAL NOT NULL,
+backend/database/connection.py:39: risk_level TEXT NOT NULL,
+backend/database/connection.py:50: uploaded_at TEXT DEFAULT CURRENT_TIMESTAMP
+backend/main.py:6: from fastapi import FastAPI, HTTPException, UploadFile, File
+backend/main.py:15: from services.prediction_service import calculate_risk
+backend/main.py:19: UPLOAD_DIR = BASE_DIR / "uploads"
+backend/main.py:20: UPLOAD_DIR.mkdir(exist_ok=True)
+backend/main.py:23: title="Football Injury AI",
+backend/main.py:24: description="Football player workload and injury-risk analytics API",
+backend/main.py:62: class PredictionInput(BaseModel):
+backend/main.py:67: @app.get("/")
+backend/main.py:70: "message": "Football Injury AI backend is running",
+backend/main.py:76: @app.get("/api/health")
+backend/main.py:81: @app.get("/api/dashboard")
+backend/main.py:88: predictions = conn.execute(
+backend/main.py:89: "SELECT risk_level, COUNT(*) AS count FROM predictions "
+backend/main.py:90: "GROUP BY risk_level"
+backend/main.py:93: counts = {r["risk_level"]: r["count"] for r in predictions}
+backend/main.py:105: "high_risk_players": counts.get("High", 0),
+backend/main.py:106: "moderate_risk_players": counts.get("Moderate", 0),
+backend/main.py:107: "low_risk_players": counts.get("Low", 0),
+backend/main.py:113: @app.post("/api/players")
+backend/main.py:126: @app.get("/api/players")
+backend/main.py:142: @app.get("/api/players/{player_id}")
+backend/main.py:184: @app.post("/api/workload")
+backend/main.py:205: @app.get("/api/workload/{player_id}")
+backend/main.py:217: @app.post("/api/injury/predict")
+backend/main.py:218: def predict_injury(data: PredictionInput):
+backend/main.py:240: result = calculate_risk(
+backend/main.py:247: """INSERT INTO predictions
+backend/main.py:248: (player_id, risk_score, risk_level, method)
+backend/main.py:250: (data.player_id, result["risk_score"],
+backend/main.py:251: result["risk_level"], result["method"])
+backend/main.py:260: @app.get("/api/injury/predictions")
+backend/main.py:261: def get_predictions():
+backend/main.py:264: """SELECT predictions.*, players.name AS player_name
+backend/main.py:265: FROM predictions JOIN players
+backend/main.py:266: ON predictions.player_id=players.id
+backend/main.py:267: ORDER BY predictions.created_at DESC"""
+backend/main.py:273: @app.post("/api/datasets/upload")
+backend/main.py:274: async def upload_dataset(file: UploadFile = File(...)):
+backend/main.py:279: destination = UPLOAD_DIR / safe_name
+backend/main.py:307: "message": "Dataset uploaded successfully"
+backend/main.py:319: @app.get("/api/datasets")
+backend/main.py:329: @app.post("/api/ml/train")
+backend/main.py:330: def train_injury_model(filename: str, target_column: str):
+backend/main.py:331: path = UPLOAD_DIR / Path(filename).name
+backend/main.py:344: @app.get("/api/ml/status")
+backend/main_backup.py:6: title="Football Injury Risk Prediction API",
+backend/main_backup.py:7: description="API for explainable injury risk analysis in professional football players",
+backend/main_backup.py:19: @app.get("/")
+backend/main_backup.py:22: "message": "Football Injury Risk Prediction API is running",
+backend/main_backup.py:26: @app.get("/api/health")
+backend/main_backup.py:33: @app.get("/api/dashboard")
+backend/main_backup.py:37: "high_risk_players": 4,
+backend/main_backup.py:38: "moderate_risk_players": 7,
+backend/main_backup.py:39: "low_risk_players": 14,
+backend/ml/train.py:13: MODEL_PATH = Path(__file__).resolve().parent.parent / "trained_models" / "injury_model.joblib"
+backend/ml/train.py:68: predictions = model.predict(X_test)
+backend/ml/train.py:71: "accuracy": round(accuracy_score(y_test, predictions) * 100, 2),
+backend/ml/train.py:73: y_test, predictions, average="weighted", zero_division=0
+backend/ml/train.py:76: y_test, predictions, average="weighted", zero_division=0
+backend/ml/train.py:79: y_test, predictions, average="weighted", zero_division=0
+backend/services/prediction_service.py:1: def calculate_risk(duration_minutes, intensity, previous_injuries=0):
+backend/services/prediction_service.py:4: This is NOT a clinically validated injury probability.
+backend/services/prediction_service.py:27: "risk_score": score,
+backend/services/prediction_service.py:28: "risk_level": level,
+backend/services/prediction_service.py:31: "disclaimer": "Not a clinically validated injury probability."
+frontend/src/App.tsx:4: ChevronDown, ChevronRight, CircleHelp, ClipboardList, Database, FileVideo,
+frontend/src/App.tsx:9: import { RiskDistribution } from './components/RiskDistribution';
+frontend/src/App.tsx:17: high_risk_players: number;
+frontend/src/App.tsx:18: moderate_risk_players: number;
+frontend/src/App.tsx:19: low_risk_players: number;
+frontend/src/App.tsx:24: type SectionKey = 'dashboard' | 'players' | 'injury' | 'workload' | 'video' | 'explainability' | 'dataset' | 'settings';
+frontend/src/App.tsx:31: { key: 'injury' as const, label: 'Injury risk', icon: ShieldAlert, group: 'WORKSPACE' },
+frontend/src/App.tsx:33: { key: 'video' as const, label: 'Video analysis', icon: FileVideo, group: 'ANALYTICS' },
+frontend/src/App.tsx:45: injury: {
+frontend/src/App.tsx:46: eyebrow: 'RISK INTELLIGENCE', title: 'Injury risk assessment',
+frontend/src/App.tsx:47: description: 'Review risk categories returned by the backend and, later, individual model assessments.', icon: ShieldAlert,
+frontend/src/App.tsx:48: bullets: ['The current API provides aggregate demo counts only.', 'Individual risk scores require a trained model and player-level records.', 'Risk thresholds should be selected an
+frontend/src/App.tsx:53: bullets: ['Import session duration and intensity data.', 'Define workload features and missing-data handling.', 'Validate any workload-to-injury relationship before operational use
+frontend/src/App.tsx:55: video: {
+frontend/src/App.tsx:56: eyebrow: 'COMPUTER VISION', title: 'Video analysis studio',
+frontend/src/App.tsx:57: description: 'A dedicated workspace for uploading clips and reviewing movement-analysis outputs.', icon: FileVideo,
+frontend/src/App.tsx:58: bullets: ['Video upload and storage are not connected yet.', 'Pose estimation and movement features need a separate processing pipeline.', 'Do not interpret this preview as a compl
+frontend/src/App.tsx:62: description: 'Understand which validated input features contribute to a model prediction.', icon: BrainCircuit,
+frontend/src/App.tsx:63: bullets: ['SHAP explanations become available after a model is trained.', 'Feature importance must be calculated from the actual fitted model.', 'Explanations describe model behavi
+frontend/src/App.tsx:94: const required = ['total_players', 'high_risk_players', 'moderate_risk_players', 'low_risk_players', 'model_accuracy', 'active_model'] as const;
+frontend/src/App.tsx:113: const riskTotal = (dashboardData?.high_risk_players ?? 0) + (dashboardData?.moderate_risk_players ?? 0) + (dashboardData?.low_risk_players ?? 0);
+frontend/src/App.tsx:114: const dataIsDemo = Boolean(dashboardData && (dashboardData.total_players === 25 && dashboardData.high_risk_players === 4));
+frontend/src/App.tsx:118: { label: 'High risk', value: dashboardData?.high_risk_players ?? '—', detail: 'Requires review', icon: ShieldAlert, tone: 'red' as const, trend: 'Backend category' },
+frontend/src/App.tsx:119: { label: 'Moderate risk', value: dashboardData?.moderate_risk_players ?? '—', detail: 'Monitor workload', icon: Activity, tone: 'amber' as const, trend: 'Backend category' },
+frontend/src/App.tsx:120: { label: 'Low risk', value: dashboardData?.low_risk_players ?? '—', detail: 'Lower predicted risk', icon: ShieldCheck, tone: 'green' as const, trend: 'Backend category' },
+frontend/src/App.tsx:130: <div className="brand-copy"><strong>FOOTBALL<span>AI</span></strong><small>INJURY INTELLIGENCE</small></div>
+frontend/src/App.tsx:141: <Icon size={17} strokeWidth={1.9} /><span>{item.label}</span>{item.key === 'injury' && <i className="nav-live-dot" />}
+frontend/src/App.tsx:162: <section className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> PERFORMANCE INTELLIGENCE</div><h1>Dashboard <em>overview</em></h1><p>Your football
+frontend/src/App.tsx:164: <section className="hero-banner"><div className="hero-grid-pattern" /><div className="hero-copy"><div className="hero-kicker"><Zap size={13} /> AI-POWERED SPORTS RESEARCH</div><h2>
+frontend/src/App.tsx:171: <section className="analytics-grid"><div className="surface-card risk-card"><div className="card-heading"><div><span className="section-overline">SQUAD HEALTH</span><h3>Injury risk
+frontend/src/App.tsx:172: <div className="surface-card model-card"><div className="card-heading"><div><span className="section-overline">MODEL INTELLIGENCE</span><h3>Model status</h3><p>Information currentl
+frontend/src/App.tsx:176: <footer className="app-footer"><span>FOOTBALL AI <b>·</b> INJURY INTELLIGENCE</span><span>Research prototype · Not for clinical or selection decisions</span><span>{lastUpdated ? `U
+frontend/src/components/RiskDistribution.tsx:5: export function RiskDistribution({ data, loading }: Props) {
+frontend/src/components/RiskDistribution.tsx:7: { label: 'High risk', value: data?.high_risk_players ?? 0, color: '#ff6680', className: 'high' },
+frontend/src/components/RiskDistribution.tsx:8: { label: 'Moderate risk', value: data?.moderate_risk_players ?? 0, color: '#ffbd66', className: 'moderate' },
+frontend/src/components/RiskDistribution.tsx:9: { label: 'Low risk', value: data?.low_risk_players ?? 0, color: '#b9f36b', className: 'low' },
+frontend/src/components/RiskDistribution.tsx:21: <div className="risk-visual-layout">
+frontend/src/components/RiskDistribution.tsx:23: <svg viewBox="0 0 180 180" role="img" aria-label="Injury risk category distribution">
+frontend/src/components/RiskDistribution.tsx:29: <div className="risk-legend">{segments.map((segment) => <div className="risk-legend-row" key={segment.label}><div className="risk-legend-name"><i style={{ background: segment.color
+models/compare_models.py:15: "XGBoost": "models/xgboost/test_predictions.csv",
+models/compare_models.py:16: "LSTM": "models/results/lstm/test_predictions.csv",
+models/compare_models.py:17: "Transformer": "models/results/transformer/test_predictions.csv"
+models/compare_models.py:34: "predicted_next_day": f"prediction_{name}"
+models/compare_models.py:42: f"prediction_{name}"
+models/compare_models.py:150: predicted = merged[f"prediction_{name}"]
+models/compare_models.py:156: actual, predicted
+models/compare_models.py:160: mean_squared_error(actual, predicted)
+models/compare_models.py:164: actual, predicted
+models/compare_models.py:189: "models/results/aligned_test_predictions.csv",
+models/compare_models.py:201: print("models/results/aligned_test_predictions.csv")
+models/explainability/run_all_shap.py:15: import shap
+models/explainability/run_all_shap.py:56: print(" FOOTBALLAI — FOUR-MODEL SHAP ANALYSIS")
+models/explainability/run_all_shap.py:58: print("SHAP version:", shap.__version__)
+models/explainability/run_all_shap.py:64: values = values.reshape(values.shape[0], -1)
+models/explainability/run_all_shap.py:69: "mean_absolute_shap": importance
+models/explainability/run_all_shap.py:70: }).sort_values("mean_absolute_shap", ascending=False)
+models/explainability/run_all_shap.py:75: top = result.head(20).sort_values("mean_absolute_shap")
+models/explainability/run_all_shap.py:76: plt.barh(top["feature"], top["mean_absolute_shap"])
+models/explainability/run_all_shap.py:77: plt.xlabel("Mean absolute SHAP value")
+models/explainability/run_all_shap.py:78: plt.title(f"{name.upper()} — SHAP Feature Importance")
+models/explainability/run_all_shap.py:80: plt.savefig(OUT / f"{name}_shap_importance.png", dpi=200)
+models/explainability/run_all_shap.py:84: OUT / f"{name}_shap_values.csv", index=False
+models/explainability/run_all_shap.py:87: print(f"Saved {name} SHAP outputs.")
+models/explainability/run_all_shap.py:90: # 1. XGBOOST — TREE SHAP
+models/explainability/run_all_shap.py:127: explainer = shap.TreeExplainer(xgb_model)
+models/explainability/run_all_shap.py:128: xgb_shap = explainer.shap_values(X_test[explain_idx])
+models/explainability/run_all_shap.py:130: save_summary("xgboost", xgb_shap, xgb_features)
+models/explainability/run_all_shap.py:133: # 2 & 3. LSTM AND TRANSFORMER — PERMUTATION SHAP
+models/explainability/run_all_shap.py:165: background = X_train[bg_idx].reshape(len(bg_idx), -1)
+models/explainability/run_all_shap.py:166: samples = X_test[test_idx].reshape(len(test_idx), -1)
+models/explainability/run_all_shap.py:168: def predict_fn(flat):
+models/explainability/run_all_shap.py:171: flat = flat.reshape(1, -1)
+models/explainability/run_all_shap.py:173: shaped = flat.reshape(-1, SEQUENCE_LENGTH, len(SEQUENCE_FEATURES))
+models/explainability/run_all_shap.py:174: tensor = torch.tensor(shaped, dtype=torch.float32, device=DEVICE)
+models/explainability/run_all_shap.py:177: pred = model(tensor).cpu().numpy().reshape(-1, 1)
+models/explainability/run_all_shap.py:187: masker = shap.maskers.Independent(background)
+models/explainability/run_all_shap.py:188: explainer = shap.Explainer(
+models/explainability/run_all_shap.py:189: predict_fn,
+models/explainability/run_all_shap.py:196: max_evals = 2 * samples.shape[1] + 1
+models/explainability/run_all_shap.py:203: matrix = values.reshape(
+Reference listing capped at 150 matches.
+
+10. AUDIT COMPLETE
+No model training was started.
+No existing model checkpoint was modified.
+No dataset was deleted.
+No application source code was modified.
+===========================================================================

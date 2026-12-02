@@ -1,0 +1,27 @@
+{
+  "dataset_root": "/Users/atharvakhandekar/football-injury-ai/datasets_80GB/gps_tracking/2020",
+  "parquet_files_found": 1837,
+  "raw_rows_read": 1010791580,
+  "timestamp_level_rows": 101080694,
+  "daily_player_records": 1837,
+  "players": 20,
+  "date_min": "2020-06-01",
+  "date_max": "2020-12-13",
+  "gps_dropout_rows": 2313288,
+  "gps_dropout_fraction": 0.022885557156938397,
+  "gps_quality_counts": {
+    "Good": 95845387,
+    "Moderate": 1779440,
+    "Poor": 1142579,
+    "Unknown": 2313288
+  },
+  "file_errors": [],
+  "notes": [
+    "Repeated samples at identical player timestamps were averaged before GPS distance calculation.",
+    "GPS jumps above 15 m per <=2 s step were excluded from distance totals, not deleted from source files.",
+    "Acceleration is a QC flag from speed differences, not a validated biomechanical measure.",
+    "Heart rate values outside 40-230 bpm are treated as missing for summary only.",
+    "High-speed (5.5 m/s) and sprint (7.0 m/s) cutoffs are provisional.",
+    "GPS/IMU workload features are not injury labels and cannot by themselves train a supervised injury predictor."
+  ]
+}

@@ -1,0 +1,35 @@
+{
+    "experiment": "Transformer next-day workload forecasting",
+    "target": "target_next_day",
+    "input_features": 13,
+    "sequence_length": 7,
+    "d_model": 64,
+    "attention_heads": 4,
+    "encoder_layers": 2,
+    "feedforward_dimension": 128,
+    "dropout": 0.2,
+    "device": "mps",
+    "best_validation_loss": 0.7367642025152842,
+    "results": {
+        "validation": {
+            "MAE": 1968.6572265625,
+            "RMSE": 2545.1652205701694,
+            "R2": 0.3066372275352478,
+            "persistence_baseline": {
+                "MAE": 3185.7908143217646,
+                "RMSE": 4153.744344776448,
+                "R2": -0.8467502146670953
+            }
+        },
+        "test": {
+            "MAE": 2142.321533203125,
+            "RMSE": 2691.007153465037,
+            "R2": 0.33524036407470703,
+            "persistence_baseline": {
+                "MAE": 2858.096177685366,
+                "RMSE": 4034.7902817513655,
+                "R2": -0.4944345409423492
+            }
+        }
+    }
+}
